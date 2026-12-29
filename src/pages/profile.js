@@ -212,7 +212,7 @@ export function renderProfilePage(root, ctx) {
 
   const dangerZone = sectionCard('داده و نسخه')
   dangerZone.append(
-    el('p', { className: ui.helper, text: 'نسخه اپ: ۲.۲.۰' }),
+    el('p', { className: ui.helper, text: 'نسخه اپ: ۲.۲.۱' }),
     createButton({
       label: 'اول پشتیبان بگیر',
       variant: 'secondary',
