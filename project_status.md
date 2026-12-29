@@ -41,6 +41,7 @@ npm run dev
 ```
 
 - اپ: `http://localhost:3000`
+- انتشار: `https://alitorkamanpri-design.github.io/Overtime-v2/`
 - UI Kit: `http://localhost:3000/uikit.html`
 - Onboarding: اولین ورود با نرخ صفر → `#/onboarding`
 

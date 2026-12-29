@@ -2,6 +2,8 @@
 
 PWA فارسی برای ثبت روزانه اضافه‌کاری، محاسبه ضریب تعطیل، داشبورد، گزارش بازه‌ای، تقویم و خروجی CSV/چاپ.
 
+نسخه آنلاین: `https://alitorkamanpri-design.github.io/Overtime-v2/`
+
 ## Commands
 
 | Command | Description |
