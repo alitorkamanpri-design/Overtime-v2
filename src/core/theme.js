@@ -4,17 +4,18 @@ function systemTheme() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-export function resolveTheme(preference = 'system') {
+export function resolveTheme(preference = 'dark') {
   if (preference === 'light' || preference === 'dark') return preference
-  return systemTheme()
+  if (preference === 'system') return systemTheme()
+  return 'dark'
 }
 
-export function applyTheme(preference = 'system') {
+export function applyTheme(preference = 'dark') {
   const resolved = resolveTheme(preference)
   document.documentElement.setAttribute(THEME_ATTR, resolved)
   document.documentElement.style.colorScheme = resolved
 
-  const color = getComputedStyle(document.documentElement).getPropertyValue('--ow-theme-color').trim() || '#1e3a5f'
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--ow-theme-color').trim() || '#090e1a'
   let meta = document.querySelector('meta[name="theme-color"]')
   if (!meta) {
     meta = document.createElement('meta')

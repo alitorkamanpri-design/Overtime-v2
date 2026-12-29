@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>اضافه‌کاری | نسخه مرجع Neo-Glass Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* --- متغیرهای سیستم طراحی Neo-Glass Fintech --- */
+    :root {
+      --bg-base: #090E1A;
+      --bg-glass: rgba(17, 24, 39, 0.74);
+      --bg-glass-elevated: rgba(20, 29, 47, 0.94);
+      --bg-input: rgba(15, 23, 42, 0.78);
+      --bg-pill: rgba(255, 255, 255, 0.05);
+      --border-glass: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-hero-top: rgba(16, 185, 129, 0.44);
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      --shadow-fab: 0 10px 26px -4px rgba(16, 185, 129, 0.55);
+
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.30);
+
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.32);
+
+      --coral: #F43F5E;
+      --coral-soft: rgba(244, 63, 94, 0.14);
+      --coral-border: rgba(244, 63, 94, 0.30);
+
+      --cyan: #06B6D4;
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #F1F5F9;
+      --bg-glass: rgba(255, 255, 255, 0.86);
+      --bg-glass-elevated: rgba(255, 255, 255, 0.98);
+      --bg-input: #F8FAFC;
+      --bg-pill: rgba(15, 23, 42, 0.05);
+      --border-glass: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --border-hero-top: rgba(5, 150, 105, 0.45);
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.10);
+      --shadow-fab: 0 10px 24px -4px rgba(5, 150, 105, 0.40);
+
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.11);
+      --emerald-border: rgba(5, 150, 105, 0.28);
+
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --amber-border: rgba(217, 119, 6, 0.28);
+
+      --coral: #E11D48;
+      --coral-soft: rgba(225, 29, 72, 0.10);
+      --coral-border: rgba(225, 29, 72, 0.26);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Vazirmatn', 'IRANSansXV', system-ui, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 85% 4%, rgba(16, 185, 129, 0.14), transparent 34%),
+        radial-gradient(circle at 12% 22%, rgba(6, 182, 212, 0.08), transparent 30%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      padding: 0 16px 104px;
+      position: relative;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+    /* --- هدر چسبان شیشه‌ای --- */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 4px;
+      margin: 0 -4px 10px;
+      background: linear-gradient(180deg, var(--bg-base) 65%, transparent);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .month-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: 999px;
+      padding: 4px 8px;
+      backdrop-filter: blur(12px);
+    }
+
+    .month-capsule button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    .month-capsule button:hover { background: var(--bg-pill); color: var(--text-primary); }
+
+    .month-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    /* --- کارت شیشه‌ای --- */
+    .glass-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    /* --- کارت بنتو هیرو --- */
+    .bento-hero {
+      background:
+        radial-gradient(110% 95% at 50% -15%, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.04) 50%, transparent 75%),
+        var(--bg-glass);
+      border-top: 1px solid var(--border-hero-top);
+      padding: 18px 16px 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .hero-caption {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .hero-amount {
+      font-size: 1.95rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin: 4px 0 16px;
+      text-align: center;
+    }
+
+    .hero-amount span {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-glass);
+    }
+
+    .stat-pill.emerald { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .stat-pill.amber { background: var(--amber-soft); border-color: var(--amber-border); }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .stat-pill.emerald .stat-icon { background: rgba(16, 185, 129, 0.20); color: var(--emerald); }
+    .stat-pill.amber .stat-icon { background: rgba(245, 158, 11, 0.20); color: var(--amber); }
+
+    .stat-val { font-size: 0.9rem; font-weight: 800; line-height: 1.25; }
+    .stat-lbl { font-size: 0.72rem; color: var(--text-secondary); }
+
+    /* --- کنترل سگمنت‌شده --- */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    /* --- نوار پیشرفت هدف مالی --- */
+    .goal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--border-glass);
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .goal-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-glass);
+      overflow: hidden;
+    }
+
+    .goal-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+      transition: width 0.45s ease;
+    }
+
+    .goal-sub {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* --- نمودار تعاملی ۶ ماهه --- */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title { font-size: 0.92rem; font-weight: 800; margin: 0; }
+
+    .chart-tooltip {
+      font-size: 0.76rem;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      height: 124px;
+      align-items: end;
+      padding-top: 8px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 34px;
+      height: 92px;
+      border-radius: 10px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-glass);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 8px;
+      background: linear-gradient(180deg, var(--emerald), #047857);
+      transition: height 0.4s ease, filter 0.2s ease;
+    }
+
+    .bar-col.selected .bar-track { border-color: var(--emerald); }
+    .bar-lbl { font-size: 0.72rem; color: var(--text-secondary); }
+
+    /* --- لیست رکوردهای تک‌ردیفه --- */
+    .record-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      margin-bottom: 10px;
+    }
+
+    .record-right { display: flex; align-items: center; gap: 10px; }
+
+    .record-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .record-badge.normal { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .record-badge.holiday { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .record-badge.expense { background: var(--coral-soft); color: var(--coral); border: 1px solid var(--coral-border); }
+
+    .record-title { font-size: 0.86rem; font-weight: 700; }
+    .record-meta { font-size: 0.74rem; color: var(--text-secondary); }
+
+    .record-left { text-align: left; }
+    .record-hours { font-size: 0.78rem; font-weight: 700; color: var(--text-primary); }
+    .record-money { font-size: 0.82rem; font-weight: 800; }
+    .record-money.normal { color: var(--emerald); }
+    .record-money.holiday { color: var(--amber); }
+    .record-money.expense { color: var(--coral); }
+
+    /* --- تقویم شمسی --- */
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-weekdays { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px; }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-glass);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .cal-day.holiday {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .cal-day.today { border-color: var(--emerald); box-shadow: inset 0 0 0 1px var(--emerald); }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 6px var(--emerald);
+      position: absolute;
+      bottom: 5px;
+    }
+
+    /* --- چیپ‌های افقی و خروجی گزارش --- */
+    .pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill-chip {
+      border: 1px solid var(--border-glass);
+      background: var(--bg-glass);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill-chip.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.55);
+    }
+
+    /* --- یادداشت‌ها و ورودی‌ها --- */
+    .input-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 10px 12px;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .input-field:focus { border-color: var(--emerald); }
+
+    .note-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      margin-bottom: 8px;
+    }
+
+    .note-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border-glass);
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+    }
+
+    .icon-btn.danger:hover { color: var(--coral); border-color: var(--coral-border); }
+
+    /* --- نوار ناوبری پایین و دکمه FAB مرکزی --- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 70px;
+      background: var(--bg-glass-elevated);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-glass);
+      display: grid;
+      grid-template-columns: 1fr 1fr auto 1fr 1fr;
+      align-items: center;
+      padding: 0 8px;
+      z-index: 60;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-item.active { color: var(--emerald); }
+
+    .fab-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 4px solid var(--bg-base);
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-fab);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transform: translateY(-18px);
+    }
+
+    /* --- شیت کشویی ثبت سریع --- */
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 18, 0.74);
+      backdrop-filter: blur(6px);
+      z-index: 90;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-overlay.open { display: flex; }
+
+    .sheet-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-glass-elevated);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 26px 26px 0 0;
+      padding: 14px 18px 24px;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .field-lbl { display: block; font-size: 0.76rem; color: var(--text-secondary); margin-bottom: 5px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- هدر شیشه‌ای -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">⏱</div>
+        <h1 class="brand-title">اضافه‌کاری</h1>
+      </div>
+      <div class="month-capsule">
+        <button id="prevMonthBtn" aria-label="ماه قبل">›</button>
+        <span class="month-label tabular" id="currentMonthLabel">آذر ۱۴۰۵</span>
+        <button id="nextMonthBtn" aria-label="ماه بعد">‹</button>
+      </div>
+    </header>
+
+    <!-- تب ۱: ماه (داشبورد + تقویم) -->
+    <main id="view-month" class="view-section active">
+      <!-- کارت بنتو هیرو -->
+      <section class="glass-card bento-hero">
+        <div class="hero-top">
+          <span class="hero-caption">درآمد کل ماه</span>
+          <span class="badge tabular" id="recordCountBadge">۴ رکورد</span>
+        </div>
+        <div class="hero-amount tabular" id="heroTotalAmount">۲۴,۵۰۰,۰۰۰ <span>تومان</span></div>
+        <div class="hero-grid">
+          <div class="stat-pill emerald">
+            <div class="stat-icon">🕒</div>
+            <div>
+              <div class="stat-val tabular" id="normalHoursVal">۴۲ ساعت</div>
+              <div class="stat-lbl">اضافه‌کاری عادی</div>
+            </div>
+          </div>
+          <div class="stat-pill amber">
+            <div class="stat-icon">★</div>
+            <div>
+              <div class="stat-val tabular" id="holidayHoursVal">۱۲ ساعت</div>
+              <div class="stat-lbl">تعطیل‌کاری</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- سوییچ داخلی داشبورد / تقویم / گزارش سریع -->
+      <div class="seg-bar">
+        <button class="seg-btn active" data-subview="dashboard">نمای کلی</button>
+        <button class="seg-btn" data-subview="calendar">تقویم شمسی</button>
+        <button class="seg-btn" data-subview="trend">روند ۶ ماه</button>
+      </div>
+
+      <!-- زیرصفحه نمای کلی -->
+      <div id="sub-dashboard">
+        <!-- نوار هدف مالی -->
+        <section class="glass-card">
+          <div class="goal-head">
+            <span class="tabular" id="goalPercentLabel">پیشرفت هدف مالی: ۸۴٪</span>
+            <button class="ghost-btn" id="editGoalBtn">ویرایش هدف</button>
+          </div>
+          <div class="goal-track">
+            <div class="goal-fill" id="goalFillBar" style="width: 84%;"></div>
+          </div>
+          <div class="goal-sub tabular">
+            <span id="goalRemainingText">۴,۵۰۰,۰۰۰ تومان تا هدف</span>
+            <span id="goalTargetText">هدف: ۲۹,۰۰۰,۰۰۰</span>
+          </div>
+        </section>
+
+        <!-- لیست رکوردهای ماه -->
+        <div class="section-head">
+          <h2 class="section-title">رکوردهای ماه</h2>
+          <span class="stat-lbl">لمس دکمه + برای ثبت سریع</span>
+        </div>
+        <div id="recordsList"></div>
+      </div>
+
+      <!-- زیرصفحه تقویم شمسی -->
+      <div id="sub-calendar" style="display:none;">
+        <section class="glass-card">
+          <div class="cal-weekdays">
+            <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+          </div>
+          <div class="cal-grid tabular" id="calendarGrid"></div>
+          <p class="stat-lbl" style="margin:12px 0 0;">نقطه سبز: دارای رکورد • رنگ کهربایی: تعطیل رسمی (مؤسسه ژئوفیزیک ۱۴۰۴ تا ۱۴۰۶)</p>
+        </section>
+      </div>
+
+      <!-- زیرصفحه نمودار روند ۶ ماهه -->
+      <div id="sub-trend" style="display:none;">
+        <section class="glass-card">
+          <div class="section-head">
+            <h2 class="section-title">روند ۶ ماه اخیر</h2>
+            <span class="chart-tooltip tabular" id="chartTooltip">آذر: ۲۴,۵۰۰,۰۰۰ تومان</span>
+          </div>
+          <div class="chart-bars" id="trendChartBars"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- تب ۲: گزارش کارکرد -->
+    <main id="view-reports" class="view-section">
+      <div class="pills-row">
+        <button class="pill-chip">روزانه</button>
+        <button class="pill-chip">هفتگی</button>
+        <button class="pill-chip active">ماهانه</button>
+        <button class="pill-chip">سالانه</button>
+        <button class="pill-chip">بازه دلخواه</button>
+      </div>
+      <section class="glass-card">
+        <div class="section-head">
+          <h2 class="section-title">خلاصه گزارش کارکرد</h2>
+          <span class="badge tabular">آذر ۱۴۰۵</span>
+        </div>
+        <div class="hero-grid" style="margin-bottom:10px;">
+          <div class="stat-pill emerald">
+            <div>
+              <div class="stat-lbl">جمع ساعات</div>
+              <div class="stat-val tabular" id="repTotalHours">۵۴ ساعت</div>
+            </div>
+          </div>
+          <div class="stat-pill amber">
+            <div>
+              <div class="stat-lbl">خالص تخمینی</div>
+              <div class="stat-val tabular" id="repNetAmount">۲۴,۵۰۰,۰۰۰</div>
+            </div>
+          </div>
+        </div>
+        <div class="export-row">
+          <button class="btn-outline" id="exportCsvBtn">خروجی CSV</button>
+          <button class="btn-outline" id="exportJsonBtn">خروجی JSON</button>
+          <button class="btn-outline" onclick="window.print()">چاپ / PDF</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- تب ۳: یادداشت‌ها -->
+    <main id="view-notes" class="view-section">
+      <section class="glass-card">
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input id="noteInput" class="input-field" placeholder="افزودن یادداشت یا چک‌لیست جدید..." />
+          <button class="btn-primary" id="addNoteBtn" style="width:auto; padding:0 16px;">ثبت</button>
+        </div>
+        <input id="noteSearchInput" class="input-field" placeholder="جستجوی زنده در یادداشت‌ها..." />
+      </section>
+      <div id="notesList"></div>
+    </main>
+
+    <!-- تب ۴: پروفایل و تنظیمات -->
+    <main id="view-profile" class="view-section">
+      <section class="glass-card">
+        <div class="section-head">
+          <h2 class="section-title">تنظیمات مالی و نمایش</h2>
+          <button class="ghost-btn" id="themeToggleBtn">تغییر به تم روشن</button>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field-lbl">نرخ هر ساعت (تومان)</label>
+            <input id="rateInput" class="input-field tabular" type="number" value="127000" />
+          </div>
+          <div>
+            <label class="field-lbl">ضریب روز تعطیل</label>
+            <input id="holidayMultInput" class="input-field tabular" type="number" step="0.1" value="1.7" />
+          </div>
+        </div>
+        <button class="btn-primary" id="saveSettingsBtn">ذخیره تنظیمات</button>
+      </section>
+      <section class="glass-card">
+        <h2 class="section-title" style="margin-bottom:8px;">پشتیبان‌گیری و نسخه</h2>
+        <p class="stat-lbl" style="margin:0 0 12px;">داده‌ها به‌صورت محلی روی مرورگر شما ذخیره می‌شوند. نسخه رابط کاربری: ۲.۲ (Neo-Glass)</p>
+        <div class="export-row" style="grid-template-columns:1fr 1fr;">
+          <button class="btn-outline" id="backupJsonBtn">خروجی پشتیبان</button>
+          <button class="btn-outline" style="color:var(--coral); border-color:var(--coral-border);" id="resetDemoBtn">بازنشانی نمونه</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نوار ناوبری پایین با دکمه FAB مرکزی -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="month"><span>📅</span><span>ماه</span></button>
+    <button class="nav-item" data-tab="reports"><span>📊</span><span>گزارش</span></button>
+    <button class="fab-btn" id="openSheetBtn" aria-label="ثبت سریع">+</button>
+    <button class="nav-item" data-tab="notes"><span>📝</span><span>یادداشت</span></button>
+    <button class="nav-item" data-tab="profile"><span>👤</span><span>پروفایل</span></button>
+  </nav>
+
+  <!-- شیت کشویی ثبت سریع (فرمت ۲۴ ساعته فارسی) -->
+  <div class="sheet-overlay" id="quickAddSheet">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="section-head">
+        <h2 class="section-title">ثبت سریع اضافه‌کاری</h2>
+        <button class="ghost-btn" id="closeSheetBtn">بستن</button>
+      </div>
+      <div class="pills-row" style="margin-bottom:10px;">
+        <button class="pill-chip active" data-shift="16:30-19:30">شیفت عصر (۱۶:۳۰ تا ۱۹:۳۰)</button>
+        <button class="pill-chip" data-shift="18:00-21:00">شیفت شب (۱۸:۰۰ تا ۲۱:۰۰)</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="field-lbl">ساعت شروع (۲۴ ساعته)</label>
+          <input id="startTimeInput" class="input-field tabular" type="time" value="16:30" />
+        </div>
+        <div>
+          <label class="field-lbl">ساعت پایان (۲۴ ساعته)</label>
+          <input id="endTimeInput" class="input-field tabular" type="time" value="19:30" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="field-lbl">روز ماه</label>
+          <input id="dayInput" class="input-field tabular" type="number" min="1" max="30" value="25" />
+        </div>
+        <div>
+          <label class="field-lbl">نوع رکورد</label>
+          <select id="typeInput" class="input-field">
+            <option value="normal">اضافه‌کاری عادی</option>
+            <option value="holiday">تعطیل‌کاری</option>
+          </select>
+        </div>
+      </div>
+      <div class="glass-card" style="padding:10px 12px; margin-bottom:12px;">
+        <div class="goal-sub tabular" style="margin:0;">
+          <span id="liveCalcDuration">مدت: ۳ ساعت</span>
+          <strong style="color:var(--emerald);" id="liveCalcMoney">مبلغ تخمینی: ۳۸۱,۰۰۰ تومان</strong>
+        </div>
+      </div>
+      <button class="btn-primary" id="saveRecordBtn">ذخیره رکورد</button>
+    </div>
+  </div>
+
+  <script>
+    // --- تبدیل ارقام به فارسی ---
+    const faDigits = (val) => String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const fmtMoney = (n) => faDigits(Math.round(n).toLocaleString('en-US'));
+
+    // --- داده‌های اولیه نمونه ---
+    const state = {
+      rate: 127000,
+      holidayMult: 1.7,
+      goal: 12000000,
+      records: [
+        { id: 1, day: 21, title: 'شنبه ۲۱ آذر', type: 'normal', hours: 4, amount: 508000 },
+        { id: 2, day: 22, title: 'یکشنبه ۲۲ آذر', type: 'normal', hours: 3, amount: 381000 },
+        { id: 3, day: 23, title: 'دوشنبه ۲۳ آذر', type: 'holiday', hours: 5, amount: 1079500 },
+        { id: 4, day: 24, title: 'سه‌شنبه ۲۴ آذر', type: 'expense', hours: 0, amount: -250000, note: 'هزینه ناهار' }
+      ],
+      notes: [
+        { id: 1, text: 'تحویل گزارش ماهانه به واحد منابع انسانی', done: false },
+        { id: 2, text: 'تهیه فایل پشتیبان پایان ماه', done: true }
+      ],
+      trend: [
+        { month: 'تیر', amount: 6400000 },
+        { month: 'مرداد', amount: 20010278 },
+        { month: 'شهریور', amount: 21823175 },
+        { month: 'مهر', amount: 9500000 },
+        { month: 'آبان', amount: 14200000 },
+        { month: 'آذر', amount: 1718500 }
+      ]
+    };
+
+    function renderAll() {
+      const normalH = state.records.filter(r => r.type === 'normal').reduce((a, b) => a + b.hours, 0);
+      const holidayH = state.records.filter(r => r.type === 'holiday').reduce((a, b) => a + b.hours, 0);
+      const total = state.records.reduce((a, b) => a + b.amount, 0);
+
+      document.getElementById('recordCountBadge').textContent = `${faDigits(state.records.length)} رکورد`;
+      document.getElementById('heroTotalAmount').innerHTML = `${fmtMoney(total)} <span>تومان</span>`;
+      document.getElementById('normalHoursVal').textContent = `${faDigits(normalH)} ساعت`;
+      document.getElementById('holidayHoursVal').textContent = `${faDigits(holidayH)} ساعت`;
+      document.getElementById('repTotalHours').textContent = `${faDigits(normalH + holidayH)} ساعت`;
+      document.getElementById('repNetAmount').textContent = `${fmtMoney(total)} تومان`;
+
+      // نوار پیشرفت هدف مالی
+      const pct = Math.min(100, Math.max(0, Math.round((Math.max(0, total) / state.goal) * 100)));
+      const rem = Math.max(0, state.goal - total);
+      document.getElementById('goalPercentLabel').textContent = `پیشرفت هدف مالی: ${faDigits(pct)}٪`;
+      document.getElementById('goalFillBar').style.width = `${pct}%`;
+      document.getElementById('goalRemainingText').textContent = `${fmtMoney(rem)} تومان تا هدف`;
+      document.getElementById('goalTargetText').textContent = `هدف: ${fmtMoney(state.goal)}`;
+
+      // لیست رکوردها
+      const list = document.getElementById('recordsList');
+      list.innerHTML = state.records.map(r => `
+        <div class="record-item">
+          <div class="record-right">
+            <div class="record-badge ${r.type}">${r.type === 'normal' ? '🕒' : r.type === 'holiday' ? '★' : '🧾'}</div>
+            <div>
+              <div class="record-title">${r.title}</div>
+              <div class="record-meta">${r.note || (r.type === 'holiday' ? `تعطیل‌کاری (ضریب ${faDigits(state.holidayMult)})` : 'اضافه‌کاری عادی')}</div>
+            </div>
+          </div>
+          <div class="record-left tabular">
+            ${r.hours > 0 ? `<div class="record-hours">+${faDigits(r.hours)} ساعت</div>` : ''}
+            <div class="record-money ${r.type}">${r.amount >= 0 ? '+' : ''}${fmtMoney(r.amount)} تومان</div>
+          </div>
+        </div>
+      `).join('');
+
+      // تقویم شمسی
+      const cal = document.getElementById('calendarGrid');
+      const recordedDays = new Set(state.records.map(r => r.day));
+      const holidays = new Set([2, 16, 23]);
+      cal.innerHTML = Array.from({ length: 30 }, (_, i) => {
+        const d = i + 1;
+        return `<div class="cal-day ${holidays.has(d) ? 'holiday' : ''} ${d === 25 ? 'today' : ''}">
+          ${faDigits(d)}
+          ${recordedDays.has(d) ? '<span class="cal-dot"></span>' : ''}
+        </div>`;
+      }).join('');
+
+      // نمودار روند ۶ ماهه
+      const maxVal = Math.max(...state.trend.map(t => t.amount), 1);
+      const bars = document.getElementById('trendChartBars');
+      bars.innerHTML = state.trend.map((t, idx) => {
+        const h = Math.max(8, Math.round((t.amount / maxVal) * 100));
+        return `<div class="bar-col ${idx === state.trend.length - 1 ? 'selected' : ''}" data-idx="${idx}">
+          <div class="bar-track"><div class="bar-fill" style="height:${h}%"></div></div>
+          <span class="bar-lbl">${t.month}</span>
+        </div>`;
+      }).join('');
+      bars.querySelectorAll('.bar-col').forEach(col => {
+        col.onclick = () => {
+          bars.querySelectorAll('.bar-col').forEach(c => c.classList.remove('selected'));
+          col.classList.add('selected');
+          const item = state.trend[Number(col.dataset.idx)];
+          document.getElementById('chartTooltip').textContent = `${item.month}: ${fmtMoney(item.amount)} تومان`;
+        };
+      });
+
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const q = document.getElementById('noteSearchInput').value.trim();
+      const box = document.getElementById('notesList');
+      const filtered = state.notes.filter(n => n.text.includes(q));
+      box.innerHTML = filtered.map(n => `
+        <div class="note-row">
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; ${n.done ? 'text-decoration:line-through; opacity:0.6;' : ''}">
+            <input type="checkbox" ${n.done ? 'checked' : ''} onchange="toggleNote(${n.id})" />
+            <span>${n.text}</span>
+          </label>
+          <div class="note-actions">
+            <button class="icon-btn danger" onclick="deleteNote(${n.id})" title="حذف">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.toggleNote = (id) => {
+      const item = state.notes.find(n => n.id === id);
+      if (item) item.done = !item.done;
+      renderNotes();
+    };
+    window.deleteNote = (id) => {
+      state.notes = state.notes.filter(n => n.id !== id);
+      renderNotes();
+    };
+
+    // ناوبری تب‌های اصلی
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${btn.dataset.tab}`).classList.add('active');
+      };
+    });
+
+    // سوییچ داخلی داشبورد / تقویم / روند
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['dashboard', 'calendar', 'trend'].forEach(k => {
+          document.getElementById(`sub-${k}`).style.display = btn.dataset.subview === k ? 'block' : 'none';
+        });
+      };
+    });
+
+    // شیت ثبت سریع و محاسبه زنده
+    const sheet = document.getElementById('quickAddSheet');
+    const calcLive = () => {
+      const [sh, sm] = document.getElementById('startTimeInput').value.split(':').map(Number);
+      const [eh, em] = document.getElementById('endTimeInput').value.split(':').map(Number);
+      let mins = (eh * 60 + em) - (sh * 60 + sm);
+      if (mins < 0) mins += 24 * 60;
+      const hrs = Math.round((mins / 60) * 10) / 10;
+      const isHol = document.getElementById('typeInput').value === 'holiday';
+      const money = hrs * state.rate * (isHol ? state.holidayMult : 1);
+      document.getElementById('liveCalcDuration').textContent = `مدت: ${faDigits(hrs)} ساعت`;
+      document.getElementById('liveCalcMoney').textContent = `مبلغ تخمینی: ${fmtMoney(money)} تومان`;
+      return { hrs, money, isHol };
+    };
+
+    document.getElementById('openSheetBtn').onclick = () => { calcLive(); sheet.classList.add('open'); };
+    document.getElementById('closeSheetBtn').onclick = () => sheet.classList.remove('open');
+    ['startTimeInput', 'endTimeInput', 'typeInput'].forEach(id => document.getElementById(id).oninput = calcLive);
+
+    document.querySelectorAll('[data-shift]').forEach(chip => {
+      chip.onclick = () => {
+        const [s, e] = chip.dataset.shift.split('-');
+        document.getElementById('startTimeInput').value = s;
+        document.getElementById('endTimeInput').value = e;
+        calcLive();
+      };
+    });
+
+    document.getElementById('saveRecordBtn').onclick = () => {
+      const { hrs, money, isHol } = calcLive();
+      const day = Number(document.getElementById('dayInput').value) || 25;
+      state.records.unshift({
+        id: Date.now(),
+        day,
+        title: `${faDigits(day)} آذر`,
+        type: isHol ? 'holiday' : 'normal',
+        hours: hrs,
+        amount: Math.round(money)
+      });
+      sheet.classList.remove('open');
+      renderAll();
+    };
+
+    // افزودن یادداشت و جستجوی زنده
+    document.getElementById('addNoteBtn').onclick = () => {
+      const inp = document.getElementById('noteInput');
+      if (!inp.value.trim()) return;
+      state.notes.unshift({ id: Date.now(), text: inp.value.trim(), done: false });
+      inp.value = '';
+      renderNotes();
+    };
+    document.getElementById('noteSearchInput').oninput = renderNotes;
+
+    // ویرایش هدف مالی و تغییر تم
+    document.getElementById('editGoalBtn').onclick = () => {
+      const val = prompt('مبلغ هدف مالی ماهانه (تومان):', String(state.goal));
+      if (val && !isNaN(Number(val)) && Number(val) > 0) {
+        state.goal = Number(val);
+        renderAll();
+      }
+    };
+
+    document.getElementById('themeToggleBtn').onclick = (e) => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      e.target.textContent = isDark ? 'تغییر به تم تیره' : 'تغییر به تم روشن';
+    };
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.rate = Number(document.getElementById('rateInput').value) || 127000;
+      state.holidayMult = Number(document.getElementById('holidayMultInput').value) || 1.7;
+      alert('تنظیمات جدید ذخیره شد.');
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>

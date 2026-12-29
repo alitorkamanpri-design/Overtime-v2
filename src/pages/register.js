@@ -1,10 +1,10 @@
 import { el, ui } from '../ui/classes.js'
 import {
   createButton,
-  createField,
   createJalaliStepper,
   createSwitch,
   createTextarea,
+  createTime24,
 } from '../ui/components.js'
 import { openBottomSheet, showToast, withLoading } from '../ui/feedback.js'
 import { api } from '../api/api.js'
@@ -13,6 +13,7 @@ import {
   durationHours,
   formatHours,
   formatMoney,
+  formatTimeFa,
   parseTimeToMinutes,
 } from '../core/calc.js'
 import { displayJalali, jalaliMonthKey, parseJalali } from '../core/jalali.js'
@@ -27,27 +28,42 @@ function getQueryId() {
   return getQuery().get('id')
 }
 
+function closeSheet() {
+  location.hash = '#/month'
+}
+
 export function renderRegisterPage(root, ctx) {
   const editId = getQueryId()
   const existing = editId ? api.getOvertime(editId) : null
   const settings = api.getSettings()
 
+  const overlay = el('div', {
+    className: 'register-sheet-page',
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-label': existing ? 'ویرایش اضافه‌کاری' : 'ثبت اضافه‌کاری',
+  })
+  const sheet = el('div', { className: 'register-sheet animate-sheet-up' })
+  overlay.appendChild(sheet)
+
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) closeSheet()
+  })
+
   if (editId && !existing) {
-    root.innerHTML = ''
-    root.appendChild(
-      el('section', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md animate-fade-in` }, [
-        el('h2', { className: ui.sectionTitle, text: 'رکورد پیدا نشد' }),
-        el('p', { className: ui.helper, text: 'شناسه ویرایش نامعتبر است.' }),
-        createButton({
-          label: 'ثبت جدید',
-          onClick: () => {
-            location.hash = '#/register'
-            ctx.refresh()
-          },
-          block: true,
-        }),
-      ]),
+    sheet.append(
+      el('h2', { className: ui.sectionTitle, text: 'رکورد پیدا نشد' }),
+      el('p', { className: ui.helper, text: 'شناسه ویرایش نامعتبر است.' }),
+      createButton({
+        label: 'ثبت جدید',
+        onClick: () => {
+          location.hash = '#/register'
+          ctx.refresh()
+        },
+        block: true,
+      }),
     )
+    root.appendChild(overlay)
     return
   }
 
@@ -60,23 +76,22 @@ export function renderRegisterPage(root, ctx) {
     note: existing?.note || '',
   }
 
-  root.innerHTML = ''
-  const page = el('section', { className: 'animate-fade-in flex flex-col gap-lg' })
-  page.appendChild(
-    el('div', {}, [
-      el('h2', {
-        className: ui.pageTitle,
-        text: existing ? 'ویرایش اضافهکاری' : 'ثبت اضافهکاری',
-      }),
-      el('p', {
-        className: ui.helper,
-        text: 'تاریخ شمسی پیش‌فرض امروز است؛ با انتخابگر سال/ماه/روز تغییرش بده.',
-      }),
-    ]),
-  )
+  const handle = el('div', { className: 'w-10 h-1 rounded-full bg-border-medium mx-auto mb-md' })
+  const head = el('div', { className: 'flex items-center justify-between gap-md mb-md' }, [
+    el('h2', {
+      className: ui.sectionTitle,
+      text: existing ? 'ویرایش اضافه‌کاری' : 'ثبت اضافه‌کاری',
+    }),
+    createButton({
+      label: 'بستن',
+      variant: 'ghost',
+      onClick: closeSheet,
+    }),
+  ])
+  sheet.append(handle, head)
 
   const form = el('form', {
-    className: `${ui.card} ${ui.cardPad} flex flex-col gap-lg`,
+    className: 'flex flex-col gap-md',
     novalidate: true,
   })
 
@@ -92,19 +107,17 @@ export function renderRegisterPage(root, ctx) {
   })
   state.dateJalali = dateStepper.getValue()
 
-  const startField = createField({
+  const startField = createTime24({
     id: 'ot-start',
     label: 'ساعت شروع',
-    type: 'time',
     value: state.startTime,
-    attrs: { step: String((settings.timeStepMinutes || 15) * 60) },
+    stepMinutes: settings.timeStepMinutes || 15,
   })
-  const endField = createField({
+  const endField = createTime24({
     id: 'ot-end',
     label: 'ساعت پایان',
-    type: 'time',
     value: state.endTime,
-    attrs: { step: String((settings.timeStepMinutes || 15) * 60) },
+    stepMinutes: settings.timeStepMinutes || 15,
   })
 
   const holiday = createSwitch({
@@ -125,7 +138,7 @@ export function renderRegisterPage(root, ctx) {
   })
 
   const preview = el('div', {
-    className: 'rounded-2xl bg-bg-secondary border border-border-light p-lg flex flex-col gap-sm',
+    className: 'rounded-2xl bg-bg-tertiary border border-border-light p-md flex items-center justify-between gap-md',
     'aria-live': 'polite',
   })
 
@@ -137,19 +150,19 @@ export function renderRegisterPage(root, ctx) {
       el('p', { className: ui.muted, text: 'قالبی ذخیره نشده. از پروفایل می‌توانید الگوی ساعت بسازید.' }),
     )
   } else {
-    const chips = el('div', { className: 'flex flex-wrap gap-sm' })
+    const chips = el('div', { className: 'h-scroll' })
     templates.forEach((item) => {
-      chips.appendChild(
-        createButton({
-          label: `${item.name} (${item.startTime}–${item.endTime})`,
-          variant: 'secondary',
-          onClick: () => {
-            startField.input.value = item.startTime
-            endField.input.value = item.endTime
-            updatePreview()
-          },
-        }),
-      )
+      const chip = el('button', {
+        type: 'button',
+        className: 'range-pill tabular-nums',
+        text: `${item.name} (${formatTimeFa(item.startTime)}–${formatTimeFa(item.endTime)})`,
+      })
+      chip.addEventListener('click', () => {
+        startField.setValue(item.startTime)
+        endField.setValue(item.endTime)
+        updatePreview()
+      })
+      chips.appendChild(chip)
     })
     templateWrap.appendChild(chips)
   }
@@ -164,18 +177,6 @@ export function renderRegisterPage(root, ctx) {
       block: true,
     }),
   )
-  if (existing) {
-    actions.appendChild(
-      createButton({
-        label: 'انصراف',
-        variant: 'secondary',
-        onClick: () => {
-          location.hash = '#/month'
-        },
-        block: true,
-      }),
-    )
-  }
   form.appendChild(actions)
 
   const syncState = () => {
@@ -217,18 +218,16 @@ export function renderRegisterPage(root, ctx) {
     )
     preview.innerHTML = ''
     preview.append(
-      el('p', { className: 'text-sm text-text-secondary', text: `مدت: ${formatHours(hours)} ساعت` }),
+      el('div', {}, [
+        el('p', { className: 'text-sm text-text-secondary tabular-nums', text: `${formatHours(hours)} ساعت` }),
+        el('p', {
+          className: ui.muted,
+          text: state.isHoliday ? `ضریب تعطیل ×${settings.holidayMultiplier}` : 'بدون ضریب تعطیل',
+        }),
+      ]),
       el('p', {
-        className: 'text-sm text-text-secondary',
-        text: state.isHoliday ? `ضریب تعطیل: ×${settings.holidayMultiplier}` : 'ضریب تعطیل: اعمال نمی‌شود',
-      }),
-      el('p', {
-        className: 'text-md font-semibold text-success',
-        text: `مبلغ تخمینی: ${formatMoney(calc.amount, settings.currencyLabel)}`,
-      }),
-      el('p', {
-        className: ui.muted,
-        text: `نرخ اعمال‌شده روی ذخیره: ${formatMoney(settings.hourlyRate, settings.currencyLabel)}`,
+        className: 'text-md font-bold text-success tabular-nums',
+        text: formatMoney(calc.amount, settings.currencyLabel),
       }),
     )
   }
@@ -241,21 +240,17 @@ export function renderRegisterPage(root, ctx) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     syncState()
-    startField.setError('')
-    endField.setError('')
 
     if (!parseJalali(state.dateJalali)) {
       showToast('تاریخ شمسی معتبر نیست', 'error')
       return
     }
     if (parseTimeToMinutes(state.startTime) == null) {
-      startField.setError('ساعت شروع معتبر نیست')
-      startField.input.focus()
+      showToast('ساعت شروع معتبر نیست', 'error')
       return
     }
     if (parseTimeToMinutes(state.endTime) == null) {
-      endField.setError('ساعت پایان معتبر نیست')
-      endField.input.focus()
+      showToast('ساعت پایان معتبر نیست', 'error')
       return
     }
 
@@ -302,11 +297,11 @@ export function renderRegisterPage(root, ctx) {
     }
   })
 
-  page.appendChild(form)
+  sheet.appendChild(form)
 
   if (!settings.hourlyRate) {
-    page.appendChild(
-      el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` }, [
+    sheet.appendChild(
+      el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md mt-md` }, [
         el('p', {
           className: ui.helper,
           text: 'نرخ ساعتی هنوز صفر است. از پروفایل مبلغ هر ساعت را تنظیم کنید.',
@@ -323,7 +318,7 @@ export function renderRegisterPage(root, ctx) {
     )
   }
 
-  root.appendChild(page)
+  root.appendChild(overlay)
   applyHolidaySuggestion()
   updatePreview()
 }

@@ -1,0 +1,282 @@
+/* ==========================================================================
+   سیستم طراحی Neo-Glass Fintech — اپلیکیشن اضافه‌کاری (Overtime)
+   شامل متغیرهای تم تیره (پیش‌فرض)، تم روشن و کلاس‌های پایه گلس‌مورفیسم
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  /* --- پالت پایه تم تیره (Neo-Glass Dark) --- */
+  --bg-base: #090E1A;
+  --bg-surface: #0F172A;
+  --bg-glass: rgba(17, 24, 39, 0.72);
+  --bg-glass-elevated: rgba(24, 34, 54, 0.86);
+  --bg-input: rgba(15, 23, 42, 0.75);
+  --bg-pill: rgba(255, 255, 255, 0.05);
+
+  /* --- حاشیه‌ها و سایه‌ها --- */
+  --border-glass: rgba(255, 255, 255, 0.08);
+  --border-glass-strong: rgba(255, 255, 255, 0.14);
+  --border-hero-top: rgba(16, 185, 129, 0.42);
+  --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --shadow-fab: 0 10px 26px -4px rgba(16, 185, 129, 0.52);
+
+  /* --- رنگ‌های معنایی (Semantic Colors) --- */
+  --accent-emerald: #10B981;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+  --accent-emerald-border: rgba(16, 185, 129, 0.30);
+
+  --accent-amber: #F59E0B;
+  --accent-amber-soft: rgba(245, 158, 11, 0.14);
+  --accent-amber-border: rgba(245, 158, 11, 0.32);
+
+  --accent-coral: #F43F5E;
+  --accent-coral-soft: rgba(244, 63, 94, 0.14);
+  --accent-coral-border: rgba(244, 63, 94, 0.30);
+
+  --accent-cyan: #06B6D4;
+
+  /* --- تایپوگرافی و رنگ متن --- */
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+
+  /* --- ابعاد و انحنا --- */
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-pill: 999px;
+  --blur-glass: 16px;
+  --nav-height: 70px;
+  --font-sans: 'Vazirmatn', 'IRANSansXV', 'IRANSans', system-ui, -apple-system, sans-serif;
+}
+
+/* --- متغیرهای تم روشن (Light Mode Parity) --- */
+[data-theme="light"] {
+  --bg-base: #F1F5F9;
+  --bg-surface: #E2E8F0;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --bg-glass-elevated: rgba(255, 255, 255, 0.96);
+  --bg-input: rgba(248, 250, 252, 0.95);
+  --bg-pill: rgba(15, 23, 42, 0.05);
+
+  --border-glass: rgba(15, 23, 42, 0.08);
+  --border-glass-strong: rgba(15, 23, 42, 0.14);
+  --border-hero-top: rgba(5, 150, 105, 0.45);
+  --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.10);
+  --shadow-fab: 0 10px 24px -4px rgba(5, 150, 105, 0.40);
+
+  --accent-emerald: #059669;
+  --accent-emerald-soft: rgba(5, 150, 105, 0.11);
+  --accent-emerald-border: rgba(5, 150, 105, 0.28);
+
+  --accent-amber: #D97706;
+  --accent-amber-soft: rgba(217, 119, 6, 0.11);
+  --accent-amber-border: rgba(217, 119, 6, 0.28);
+
+  --accent-coral: #E11D48;
+  --accent-coral-soft: rgba(225, 29, 72, 0.10);
+  --accent-coral-border: rgba(225, 29, 72, 0.26);
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+}
+
+/* --- پایه و ریست استاندارد --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  direction: rtl;
+  font-family: var(--font-sans);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(circle at 85% 6%, rgba(16, 185, 129, 0.12), transparent 36%),
+    radial-gradient(circle at 12% 24%, rgba(6, 182, 212, 0.08), transparent 32%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* --- تراز ارقام مالی بدون پرش --- */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* --- کلاس اصلی کارت شیشه‌ای --- */
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* --- کارت بنتو هیرو (نمایش درآمد کل ماه) --- */
+.bento-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(110% 90% at 50% -15%, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.04) 48%, transparent 75%),
+    var(--bg-glass);
+  border-top: 1px solid var(--border-hero-top);
+}
+
+[data-theme="light"] .bento-hero {
+  background:
+    radial-gradient(110% 90% at 50% -15%, rgba(5, 150, 105, 0.14) 0%, rgba(5, 150, 105, 0.02) 50%, transparent 78%),
+    var(--bg-glass);
+}
+
+/* --- کپسول‌های آمار معنایی --- */
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border-glass);
+  background: var(--bg-pill);
+}
+
+.stat-pill--emerald {
+  background: var(--accent-emerald-soft);
+  border-color: var(--accent-emerald-border);
+}
+
+.stat-pill--amber {
+  background: var(--accent-amber-soft);
+  border-color: var(--accent-amber-border);
+}
+
+.stat-pill--coral {
+  background: var(--accent-coral-soft);
+  border-color: var(--accent-coral-border);
+}
+
+/* --- نوار پیشرفت هدف مالی --- */
+.goal-track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-pill);
+  border: 1px solid var(--border-glass);
+  overflow: hidden;
+}
+
+.goal-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- دکمه شناور ثبت سریع (FAB) --- */
+.fab-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--bg-base);
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #ffffff;
+  box-shadow: var(--shadow-fab);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translateY(-16px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fab-btn:active {
+  transform: translateY(-13px) scale(0.95);
+}
+
+/* --- کنترل سگمنت‌شده و چیپ‌های افقی --- */
+.segmented-control {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+}
+
+.segmented-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 9px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.segmented-btn.is-active {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+  border: 1px solid var(--accent-emerald-border);
+}
+
+/* --- شیت کشویی ثبت سریع (Bottom Sheet) --- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 18, 0.72);
+  backdrop-filter: blur(6px);
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bottom-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border-glass-strong);
+  border-bottom: none;
+  border-radius: 26px 26px 0 0;
+  padding: 14px 18px 24px;
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* --- استایل بهینه برای چاپ / خروجی PDF --- */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print, .bottom-nav, .fab-btn {
+    display: none !important;
+  }
+  .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}

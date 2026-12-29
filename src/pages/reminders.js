@@ -7,6 +7,26 @@ let noteQuery = ''
 let noteFilter = 'active'
 let noteSort = 'newest'
 let editingId = null
+let searchCaret = 0
+let searchActive = false
+
+function iconBtn(label, svg, onClick, danger = false) {
+  const btn = el('button', {
+    type: 'button',
+    className: `${ui.btnIcon} ${danger ? 'text-danger' : ''}`,
+    'aria-label': label,
+    title: label,
+  })
+  btn.innerHTML = svg
+  btn.addEventListener('click', onClick)
+  return btn
+}
+
+const ICONS = {
+  edit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  archive: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16v3H4V7Zm2 3h12v9H6v-9Z" stroke="currentColor" stroke-width="1.8"/><path d="M10 13h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  trash: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M8 7v12h8V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+}
 
 export function renderRemindersPage(root, ctx) {
   const items = api.listReminders({ query: noteQuery, filter: noteFilter, sort: noteSort })
@@ -68,18 +88,16 @@ export function renderRemindersPage(root, ctx) {
     value: noteQuery,
     placeholder: 'بخشی از متن یادداشت',
   })
+  search.input.addEventListener('focus', () => {
+    searchActive = true
+  })
+  search.input.addEventListener('input', () => {
+    noteQuery = search.input.value
+    searchCaret = search.input.selectionStart || 0
+    searchActive = true
+    ctx.refresh()
+  })
   tools.appendChild(search.wrap)
-  tools.appendChild(
-    createButton({
-      label: 'اعمال جست‌وجو',
-      variant: 'secondary',
-      block: true,
-      onClick: () => {
-        noteQuery = search.input.value
-        ctx.refresh()
-      },
-    }),
-  )
   tools.appendChild(selectField('rm-filter', 'فیلتر', noteFilter, [
     ['active', 'فعال'],
     ['open', 'انجام‌نشده'],
@@ -130,6 +148,11 @@ export function renderRemindersPage(root, ctx) {
   }
 
   root.appendChild(page)
+  const restored = root.querySelector('#rm-search')
+  if (restored && searchActive) {
+    restored.focus()
+    restored.setSelectionRange(searchCaret, searchCaret)
+  }
 }
 
 function selectField(id, label, value, options, onChange) {
@@ -215,49 +238,36 @@ function renderNote(item, ctx) {
     }
   }
 
-  const actions = el('div', { className: 'flex flex-col gap-xs shrink-0' })
+  const actions = el('div', { className: 'flex items-center gap-xs shrink-0' })
   actions.append(
-    createButton({
-      label: editingId === item.id ? 'انصراف' : 'ویرایش',
-      variant: 'ghost',
-      onClick: () => {
-        editingId = editingId === item.id ? null : item.id
+    iconBtn(editingId === item.id ? 'انصراف' : 'ویرایش', ICONS.edit, () => {
+      editingId = editingId === item.id ? null : item.id
+      ctx.refresh()
+    }),
+    iconBtn(item.archivedAt ? 'خروج از آرشیو' : 'آرشیو', ICONS.archive, async () => {
+      try {
+        await withLoading(() => api.archiveReminder(item.id, !item.archivedAt))
         ctx.refresh()
-      },
+      } catch (err) {
+        showToast(err.message || 'خطا', 'error')
+      }
     }),
-    createButton({
-      label: item.archivedAt ? 'خروج از آرشیو' : 'آرشیو',
-      variant: 'ghost',
-      onClick: async () => {
-        try {
-          await withLoading(() => api.archiveReminder(item.id, !item.archivedAt))
-          ctx.refresh()
-        } catch (err) {
-          showToast(err.message || 'خطا', 'error')
-        }
-      },
-    }),
-    createButton({
-      label: 'حذف',
-      variant: 'ghost',
-      onClick: async () => {
-        const ok = await openBottomSheet({
-          title: 'حذف یادداشت',
-          body: 'این یادداشت حذف شود؟ این کار قابل بازگشت نیست.',
-          confirmLabel: 'حذف',
-          danger: true,
-        })
-        if (!ok) return
-        try {
-          await withLoading(() => api.deleteReminder(item.id))
-          showToast('حذف شد', 'success')
-          ctx.refresh()
-        } catch (err) {
-          showToast(err.message || 'خطا', 'error')
-        }
-      },
-      attrs: { className: `${ui.btnGhost} text-danger` },
-    }),
+    iconBtn('حذف', ICONS.trash, async () => {
+      const ok = await openBottomSheet({
+        title: 'حذف یادداشت',
+        body: 'این یادداشت حذف شود؟ این کار قابل بازگشت نیست.',
+        confirmLabel: 'حذف',
+        danger: true,
+      })
+      if (!ok) return
+      try {
+        await withLoading(() => api.deleteReminder(item.id))
+        showToast('حذف شد', 'success')
+        ctx.refresh()
+      } catch (err) {
+        showToast(err.message || 'خطا', 'error')
+      }
+    }, true),
   )
 
   card.append(content, actions)

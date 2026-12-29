@@ -1,14 +1,14 @@
 {
-  "name": "اضافهکاری",
-  "short_name": "اضافهکاری",
-  "description": "ثبت و محاسبه اضافهکاری روزانه با تقویم شمسی",
+  "name": "اضافه‌کاری",
+  "short_name": "اضافه‌کاری",
+  "description": "ثبت و محاسبه اضافه‌کاری روزانه با تقویم شمسی",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./#/month",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#1e3a5f",
+  "background_color": "#090e1a",
+  "theme_color": "#090e1a",
   "icons": [
     {
       "src": "./icons/icon.svg",

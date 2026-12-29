@@ -2,8 +2,8 @@ import { el, ui } from '../ui/classes.js'
 import { createButton, createEmptyState, createJalaliStepper, createKpiCard } from '../ui/components.js'
 import { showToast, withLoading } from '../ui/feedback.js'
 import { api } from '../api/api.js'
-import { formatHours, formatMoney } from '../core/calc.js'
-import { currentMonthKey, todayJalaliString } from '../core/jalali.js'
+import { formatHours, formatMoney, formatTimeFa, toFaDigits } from '../core/calc.js'
+import { currentMonthKey, monthLabel, todayJalaliString } from '../core/jalali.js'
 import { getSelectedMonth } from './month.js'
 
 const TYPES = [
@@ -41,18 +41,6 @@ function currentQuery() {
   return { type: reportType, date: reportDate }
 }
 
-function typeButton(type, ctx) {
-  return createButton({
-    label: type.label,
-    variant: reportType === type.id ? 'primary' : 'secondary',
-    onClick: () => {
-      reportType = type.id
-      ctx.refresh()
-    },
-    attrs: { className: `${reportType === type.id ? ui.btnPrimary : ui.btnSecondary} w-full` },
-  })
-}
-
 export function renderReportPage(root, ctx) {
   root.innerHTML = ''
   const page = el('section', { className: 'animate-fade-in flex flex-col gap-lg report-page' })
@@ -66,8 +54,19 @@ export function renderReportPage(root, ctx) {
     ]),
   )
 
-  const typeRow = el('div', { className: 'no-print grid grid-cols-2 gap-sm' })
-  TYPES.forEach((type) => typeRow.appendChild(typeButton(type, ctx)))
+  const typeRow = el('div', { className: 'no-print h-scroll' })
+  TYPES.forEach((type) => {
+    const btn = el('button', {
+      type: 'button',
+      className: `range-pill ${reportType === type.id ? 'is-active' : ''}`,
+      text: type.label,
+    })
+    btn.addEventListener('click', () => {
+      reportType = type.id
+      ctx.refresh()
+    })
+    typeRow.appendChild(btn)
+  })
   page.appendChild(typeRow)
 
   const filters = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md no-print` })
@@ -96,13 +95,13 @@ export function renderReportPage(root, ctx) {
     )
   } else if (reportType === 'month') {
     filters.appendChild(
-      el('p', { className: ui.helper, text: `ماه انتخاب‌شده در داشبورد: ${getSelectedMonth()}` }),
+      el('p', { className: `${ui.helper} tabular-nums`, text: `ماه انتخاب‌شده در داشبورد: ${monthLabel(getSelectedMonth())}` }),
     )
   } else if (reportType === 'year') {
     filters.appendChild(
       el('p', {
-        className: ui.helper,
-        text: `سال گزارش از ماه انتخاب‌شده داشبورد گرفته می‌شود: ${String(getSelectedMonth()).slice(0, 4)}`,
+        className: `${ui.helper} tabular-nums`,
+        text: `سال گزارش از ماه انتخاب‌شده داشبورد گرفته می‌شود: ${toFaDigits(String(getSelectedMonth()).slice(0, 4))}`,
       }),
     )
   } else {
@@ -143,9 +142,7 @@ export function renderReportPage(root, ctx) {
   ])
   page.appendChild(printHead)
 
-  page.appendChild(
-    el('p', { className: ui.helper, text: `بازه گزارش: ${report.range.label}` }),
-  )
+  page.appendChild(el('p', { className: `${ui.helper} tabular-nums`, text: `بازه گزارش: ${report.range.label}` }))
 
   const currency = report.stats.currencyLabel || 'تومان'
   page.appendChild(
@@ -157,24 +154,24 @@ export function renderReportPage(root, ctx) {
     ]),
   )
 
-  const actions = el('div', { className: 'flex flex-col gap-sm no-print' })
+  const actions = el('div', { className: 'grid grid-cols-3 gap-sm no-print' })
   actions.append(
     createButton({
-      label: 'خروجی CSV',
+      label: 'CSV',
       variant: 'secondary',
-      block: true,
       onClick: () => exportReport('csv'),
+      attrs: { className: `${ui.btnSecondary} w-full px-sm` },
     }),
     createButton({
-      label: 'خروجی JSON',
+      label: 'JSON',
       variant: 'secondary',
-      block: true,
       onClick: () => exportReport('json'),
+      attrs: { className: `${ui.btnSecondary} w-full px-sm` },
     }),
     createButton({
-      label: 'چاپ / PDF',
-      block: true,
+      label: 'PDF',
       onClick: () => window.print(),
+      attrs: { className: `${ui.btnPrimary} w-full px-sm` },
     }),
   )
   page.appendChild(actions)
@@ -195,7 +192,7 @@ export function renderReportPage(root, ctx) {
     )
   } else {
     const tableWrap = el('div', { className: `${ui.card} overflow-x-auto` })
-    const table = el('table', { className: 'w-full text-sm text-right report-table' })
+    const table = el('table', { className: 'w-full text-sm text-right report-table tabular-nums' })
     const thead = el('thead', {}, [
       el('tr', { className: 'border-b border-border-light' }, [
         'تاریخ',
@@ -214,12 +211,12 @@ export function renderReportPage(root, ctx) {
       tbody.appendChild(
         el('tr', { className: 'border-b border-border-light' }, [
           el('td', { className: 'px-md py-sm', text: row.dateLabel }),
-          el('td', { className: 'px-md py-sm', text: row.startTime }),
-          el('td', { className: 'px-md py-sm', text: row.endTime }),
+          el('td', { className: 'px-md py-sm', text: formatTimeFa(row.startTime) }),
+          el('td', { className: 'px-md py-sm', text: formatTimeFa(row.endTime) }),
           el('td', { className: 'px-md py-sm', text: formatHours(row.totalHours) }),
           el('td', { className: 'px-md py-sm', text: row.dayType }),
           el('td', { className: 'px-md py-sm', text: formatMoney(row.rateApplied, currency) }),
-          el('td', { className: 'px-md py-sm', text: String(row.multiplierApplied) }),
+          el('td', { className: 'px-md py-sm', text: toFaDigits(row.multiplierApplied) }),
           el('td', { className: 'px-md py-sm', text: formatMoney(row.amount, currency) }),
           el('td', { className: 'px-md py-sm', text: row.note || '—' }),
         ]),

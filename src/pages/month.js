@@ -1,15 +1,15 @@
 import { el, ui } from '../ui/classes.js'
-import { createButton, createEmptyState, createKpiCard, createTrendChart } from '../ui/components.js'
+import { createButton, createEmptyState, createTrendChart } from '../ui/components.js'
 import { openBottomSheet, showToast, withLoading } from '../ui/feedback.js'
 import { api } from '../api/api.js'
 import {
   formatHours,
-  formatHoursDelta,
   formatMoney,
-  formatMoneyDelta,
   formatPercentDelta,
+  formatTimeFa,
+  toFaDigits,
 } from '../core/calc.js'
-import { currentMonthKey, displayJalali, monthLabel, shiftMonth, MONTH_NAMES } from '../core/jalali.js'
+import { currentMonthKey, displayJalali, MONTH_NAMES } from '../core/jalali.js'
 
 let selectedMonth = currentMonthKey()
 
@@ -35,60 +35,138 @@ function shortMonthLabel(yearMonth) {
   return MONTH_NAMES[month - 1] || yearMonth
 }
 
-function directionClass(direction) {
-  if (direction === 'up') return 'text-success'
-  if (direction === 'down') return 'text-danger'
-  return 'text-text-primary'
-}
-
-function renderComparison(dashboard) {
-  const card = el('section', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-sm` })
-  card.appendChild(el('h2', { className: ui.sectionTitle, text: 'مقایسه با ماه قبل' }))
-
-  const comparison = dashboard.comparison
-  if (!comparison.available) {
-    card.appendChild(
-      el('p', {
-        className: ui.helper,
-        text: `برای مقایسه با ${dashboard.previousLabel} داده‌ای ثبت نشده است.`,
-      }),
-    )
-    return card
-  }
-
-  const currency = dashboard.current.currencyLabel || 'تومان'
-  const percent = formatPercentDelta(comparison.amountPercent)
-  const amountLine = percent
-    ? `${formatMoneyDelta(comparison.amountDelta, currency)} (${percent})`
-    : formatMoneyDelta(comparison.amountDelta, currency)
-
+function renderHero(stats) {
+  const currency = stats.currencyLabel || 'تومان'
+  const amount = formatMoney(stats.amount, currency)
+  const [amountNumber, ...unitParts] = amount.split(' ')
+  const card = el('section', { className: 'glass-card bento-hero p-lg flex flex-col' })
   card.append(
-    el('p', { className: ui.muted, text: `مرجع: ${dashboard.previousLabel}` }),
+    el('div', { className: 'flex items-center justify-between gap-md' }, [
+      el('p', { className: ui.helper, text: 'درآمد کل ماه' }),
+      el('span', { className: ui.badgeSuccess, text: `${toFaDigits(stats.count || 0)} رکورد` }),
+    ]),
     el('p', {
-      className: `text-sm font-medium ${directionClass(comparison.amountDirection)}`,
-      text: `اختلاف مبلغ تخمینی: ${amountLine}`,
-    }),
-    el('p', {
-      className: `text-sm font-medium ${directionClass(comparison.hoursDirection)}`,
-      text: `اختلاف ساعات: ${formatHoursDelta(comparison.hoursDelta)} ساعت`,
+      className: 'text-center font-black tabular-nums leading-tight my-sm',
+      html: `<span style="font-size:clamp(1.75rem,6vw,2.25rem)">${amountNumber}</span> <span class="text-sm font-semibold text-text-secondary">${unitParts.join(' ') || currency}</span>`,
     }),
   )
 
-  if (comparison.reason === 'previous-amount-zero') {
-    card.appendChild(
+  const pills = el('div', { className: 'grid grid-cols-2 gap-sm' })
+  pills.append(
+    el('div', { className: 'stat-pill stat-pill--emerald' }, [
+      el('div', {
+        className: 'w-8 h-8 rounded-lg flex items-center justify-center text-success bg-badge-success-bg shrink-0',
+        text: '⏱',
+      }),
+      el('div', { className: 'min-w-0' }, [
+        el('p', { className: 'text-sm font-extrabold tabular-nums text-text-primary', text: `${formatHours(stats.normalHours)} ساعت` }),
+        el('p', { className: ui.muted, text: 'اضافه‌کاری عادی' }),
+      ]),
+    ]),
+    el('div', { className: 'stat-pill stat-pill--amber' }, [
+      el('div', {
+        className: 'w-8 h-8 rounded-lg flex items-center justify-center text-accent bg-badge-holiday-bg shrink-0',
+        text: '★',
+      }),
+      el('div', { className: 'min-w-0' }, [
+        el('p', { className: 'text-sm font-extrabold tabular-nums text-text-primary', text: `${formatHours(stats.holidayHours)} ساعت` }),
+        el('p', { className: ui.muted, text: 'تعطیل‌کاری' }),
+      ]),
+    ]),
+  )
+  card.appendChild(pills)
+  card.appendChild(
+    el('p', {
+      className: `${ui.muted} mt-sm`,
+      text: 'مبالغ تخمینی هستند و به‌عنوان حقوق قطعی یا تأییدشده شرکت محسوب نمی‌شوند.',
+    }),
+  )
+  return card
+}
+
+async function editGoal(current, ctx) {
+  const field = el('input', {
+    id: 'goal-input',
+    type: 'number',
+    className: `${ui.input} border border-border-medium rounded-xl`,
+    value: current ? String(current) : '',
+    min: '0',
+    step: '1000',
+    inputmode: 'numeric',
+    placeholder: 'مثلاً ۲۹۰۰۰۰۰۰',
+  })
+  const body = el('div', { className: 'flex flex-col gap-sm' }, [
+    el('p', { className: ui.helper, text: 'سقف درآمد تخمینی این ماه را وارد کنید. این عدد روی محاسبه حقوق اثر ندارد.' }),
+    field,
+  ])
+  const ok = await openBottomSheet({
+    title: 'هدف مالی ماه',
+    body,
+    confirmLabel: 'ذخیره هدف',
+  })
+  if (!ok) return
+  try {
+    await withLoading(() => api.updateSettings({ monthlyGoal: Number(field.value) || 0 }))
+    showToast('هدف مالی ذخیره شد', 'success')
+    ctx.refresh()
+  } catch (err) {
+    showToast(err.message || 'خطا در ذخیره هدف', 'error')
+  }
+}
+
+function renderGoal(stats, settings, ctx) {
+  const goal = Number(settings.monthlyGoal) || 0
+  const amount = Number(stats.amount) || 0
+  const currency = stats.currencyLabel || 'تومان'
+  const card = el('section', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-sm` })
+  const head = el('div', { className: 'flex items-center justify-between gap-md' })
+  const percent = goal > 0 ? Math.min(100, Math.round((amount / goal) * 100)) : 0
+  head.append(
+    el('p', {
+      className: 'text-sm font-semibold text-text-primary tabular-nums',
+      text: goal > 0 ? `پیشرفت هدف مالی: ${toFaDigits(percent)}٪` : 'هدف مالی ماه',
+    }),
+    createButton({
+      label: goal > 0 ? 'ویرایش' : 'تنظیم هدف',
+      variant: 'ghost',
+      onClick: () => editGoal(goal, ctx),
+    }),
+  )
+  card.appendChild(head)
+  if (goal > 0) {
+    const track = el('div', { className: 'goal-track', role: 'progressbar', 'aria-valuenow': String(percent), 'aria-valuemin': '0', 'aria-valuemax': '100' })
+    const fill = el('div', { className: 'goal-fill' })
+    fill.style.width = `${percent}%`
+    track.appendChild(fill)
+    const remain = Math.max(0, goal - amount)
+    card.append(
+      track,
       el('p', {
-        className: ui.helper,
-        text: 'مبلغ ماه مرجع صفر است؛ درصد تغییر نمایش داده نمی‌شود.',
+        className: `${ui.muted} tabular-nums`,
+        text: `${formatMoney(remain, currency)} تا هدف ${formatMoney(goal, currency)}`,
       }),
     )
+  } else {
+    card.appendChild(el('p', { className: ui.helper, text: 'برای دیدن پیشرفت، یک سقف درآمد ماهانه تعیین کنید.' }))
   }
-
   return card
 }
 
 function renderTrend(dashboard) {
   const card = el('section', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` })
-  card.appendChild(el('h2', { className: ui.sectionTitle, text: 'روند ماه‌های اخیر' }))
+  const head = el('div', { className: 'flex items-center justify-between gap-md' })
+  head.appendChild(el('h2', { className: ui.sectionTitle, text: 'روند ۶ ماه اخیر' }))
+  const percent = formatPercentDelta(dashboard.comparison.amountPercent)
+  if (dashboard.comparison.available && percent) {
+    const tone =
+      dashboard.comparison.amountDirection === 'up'
+        ? ui.badgeSuccess
+        : dashboard.comparison.amountDirection === 'down'
+          ? 'inline-flex items-center gap-1.5 bg-badge-holiday-bg text-danger px-2.5 py-1 rounded-full text-xs font-medium'
+          : ui.badgeNormal
+    head.appendChild(el('span', { className: `${tone} tabular-nums`, text: percent }))
+  }
+  card.appendChild(head)
 
   if (!dashboard.trendHasData) {
     card.appendChild(el('p', { className: ui.helper, text: 'هنوز داده‌ای برای نمایش روند نیست.' }))
@@ -100,9 +178,7 @@ function renderTrend(dashboard) {
   const currency = dashboard.current.currencyLabel || 'تومان'
   const summary = dashboard.trend
     .map((point) => {
-      const value = useHours
-        ? `${formatHours(point.totalHours)} ساعت`
-        : formatMoney(point.amount, currency)
+      const value = useHours ? `${formatHours(point.totalHours)} ساعت` : formatMoney(point.amount, currency)
       return `${point.label}: ${value}`
     })
     .join('، ')
@@ -115,43 +191,11 @@ function renderTrend(dashboard) {
       })),
       selectedKey: dashboard.current.yearMonth,
       metric,
-      summaryText: useHours
-        ? `روند ساعات شش ماه اخیر. ${summary}`
-        : `روند مبلغ تخمینی شش ماه اخیر. ${summary}`,
+      summaryText: useHours ? `روند ساعات شش ماه اخیر. ${summary}` : `روند مبلغ تخمینی شش ماه اخیر. ${summary}`,
+      formatValue: (value) => (useHours ? `${formatHours(value)} ساعت` : formatMoney(value, currency)),
     }),
   )
   return card
-}
-
-function renderKpis(stats) {
-  const currency = stats.currencyLabel || 'تومان'
-  return el('section', { className: 'flex flex-col gap-sm' }, [
-    el('p', {
-      className: ui.helper,
-      text: 'مبالغ تخمینی هستند و به‌عنوان حقوق قطعی یا تأییدشده شرکت محسوب نمی‌شوند.',
-    }),
-    el('div', { className: ui.kpiGrid }, [
-      createKpiCard({
-        label: 'جمع ساعات',
-        value: formatHours(stats.totalHours),
-        hint: 'ساعت',
-      }),
-      createKpiCard({
-        label: 'مبلغ تخمینی',
-        value: formatMoney(stats.amount, currency),
-      }),
-      createKpiCard({
-        label: 'روزهای دارای اضافه‌کاری',
-        value: String(stats.workDays || 0),
-        hint: 'روز',
-      }),
-      createKpiCard({
-        label: 'میانگین ساعت در روز ثبت‌شده',
-        value: formatHours(stats.averageHours),
-        hint: 'ساعت',
-      }),
-    ]),
-  ])
 }
 
 export function renderMonthPage(root, ctx) {
@@ -163,75 +207,27 @@ export function renderMonthPage(root, ctx) {
   root.innerHTML = ''
   const page = el('section', { className: 'animate-fade-in flex flex-col gap-lg' })
 
-  const toolbar = el('div', { className: 'flex items-center justify-between gap-md' })
-  toolbar.append(
-    createButton({
-      label: 'ماه قبل',
-      variant: 'ghost',
-      onClick: () => {
-        selectedMonth = shiftMonth(selectedMonth, -1)
-        ctx.refresh()
-      },
-    }),
-    el('p', {
-      className: 'text-sm font-semibold text-text-primary text-center min-w-0 truncate',
-      text: monthLabel(selectedMonth),
-    }),
-    createButton({
-      label: 'ماه بعد',
-      variant: 'ghost',
-      onClick: () => {
-        selectedMonth = shiftMonth(selectedMonth, 1)
-        ctx.refresh()
-      },
-    }),
-  )
-  page.appendChild(toolbar)
-
-  const shortcuts = el('div', { className: 'flex gap-md' })
-  shortcuts.append(
-    createButton({
-      label: 'تقویم',
-      variant: 'secondary',
-      onClick: () => {
-        location.hash = '#/calendar'
-      },
-      attrs: { className: `${ui.btnSecondary} flex-1` },
-    }),
-    createButton({
-      label: 'گزارش',
-      variant: 'secondary',
-      onClick: () => {
-        location.hash = '#/report'
-      },
-      attrs: { className: `${ui.btnSecondary} flex-1` },
-    }),
-  )
-  page.appendChild(shortcuts)
-
-  if (entries.length) {
-    page.appendChild(renderKpis(dashboard.current))
-  }
+  page.appendChild(renderHero(dashboard.current))
+  page.appendChild(renderGoal(dashboard.current, settings, ctx))
 
   if (entries.length || dashboard.comparison.available || dashboard.trendHasData) {
-    page.appendChild(renderComparison(dashboard))
     page.appendChild(renderTrend(dashboard))
   }
 
   if (entries.length) {
-    const actions = el('div', { className: 'flex gap-md' })
+    const actions = el('div', { className: 'grid grid-cols-2 gap-sm' })
     actions.append(
       createButton({
         label: 'خروجی JSON',
         variant: 'secondary',
         onClick: () => exportMonth('json'),
-        attrs: { className: `${ui.btnSecondary} flex-1` },
+        attrs: { className: `${ui.btnSecondary} w-full` },
       }),
       createButton({
         label: 'خروجی CSV',
         variant: 'secondary',
         onClick: () => exportMonth('csv'),
-        attrs: { className: `${ui.btnSecondary} flex-1` },
+        attrs: { className: `${ui.btnSecondary} w-full` },
       }),
     )
     page.appendChild(actions)
@@ -241,7 +237,7 @@ export function renderMonthPage(root, ctx) {
     page.appendChild(
       createEmptyState({
         title: 'رکوردی در این ماه نیست',
-        description: 'اولین اضافهکاری این ماه را ثبت کنید.',
+        description: 'اولین اضافه‌کاری این ماه را ثبت کنید.',
         action: createButton({
           label: 'ثبت اولین رکورد',
           onClick: () => {
@@ -252,7 +248,7 @@ export function renderMonthPage(root, ctx) {
       }),
     )
   } else {
-    const list = el('div', { className: 'flex flex-col gap-md', role: 'list' })
+    const list = el('div', { className: 'flex flex-col gap-sm', role: 'list' })
     entries.forEach((entry) => list.appendChild(renderCard(entry, settings, ctx)))
     page.appendChild(list)
   }
@@ -283,35 +279,36 @@ function renderCard(entry, settings, ctx) {
     className: `${ui.card} animate-fade-in`,
     role: 'listitem',
   })
-  const body = el('div', { className: ui.cardPad })
-  const top = el('div', { className: 'flex items-start justify-between gap-md mb-md' }, [
-    el('div', { className: 'min-w-0' }, [
-      el('h3', { className: 'text-md font-semibold text-text-primary', text: displayJalali(entry.dateJalali) }),
-      el('p', {
-        className: ui.helper,
-        text: `${entry.startTime} تا ${entry.endTime}`,
-      }),
-    ]),
-    el('span', {
-      className: entry.isHoliday ? ui.badgeHoliday : ui.badgeNormal,
-      text: entry.isHoliday ? 'تعطیل' : 'عادی',
+  const body = el('button', {
+    type: 'button',
+    className: 'w-full text-right p-md flex items-center gap-md',
+  })
+  const icon = el('div', {
+    className: `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+      entry.isHoliday ? 'bg-badge-holiday-bg text-badge-holiday-fg' : 'bg-badge-success-bg text-success'
+    }`,
+    text: entry.isHoliday ? '★' : '⏱',
+  })
+  const info = el('div', { className: 'min-w-0 flex-1' }, [
+    el('p', { className: 'text-sm font-semibold text-text-primary tabular-nums', text: displayJalali(entry.dateJalali) }),
+    el('p', {
+      className: ui.muted,
+      text: `${entry.isHoliday ? 'تعطیل‌کاری' : 'اضافه‌کاری عادی'} · ${formatTimeFa(entry.startTime)} تا ${formatTimeFa(entry.endTime)}`,
     }),
   ])
-
-  const meta = el('div', { className: 'flex flex-wrap gap-md mb-md' }, [
-    el('span', { className: 'text-sm text-text-secondary', text: `مدت: ${formatHours(entry.totalHours)} ساعت` }),
-    el('span', {
-      className: 'text-sm font-medium text-success',
-      text: formatMoney(entry.amount, settings.currencyLabel),
+  const amounts = el('div', { className: 'text-left shrink-0' }, [
+    el('p', { className: 'text-sm font-bold tabular-nums text-text-primary', text: `${formatHours(entry.totalHours)} ساعت` }),
+    el('p', {
+      className: `text-xs font-semibold tabular-nums ${entry.isHoliday ? 'text-accent' : 'text-success'}`,
+      text: `+${formatMoney(entry.amount, settings.currencyLabel)}`,
     }),
   ])
+  body.append(icon, info, amounts)
+  body.addEventListener('click', () => {
+    location.hash = `#/register?id=${entry.id}`
+  })
 
-  body.append(top, meta)
-  if (entry.note) {
-    body.appendChild(el('p', { className: 'text-sm text-text-secondary leading-relaxed mb-md', text: entry.note }))
-  }
-
-  const actions = el('div', { className: 'flex gap-sm' })
+  const actions = el('div', { className: 'flex gap-sm px-md pb-md' })
   actions.append(
     createButton({
       label: 'ویرایش',
@@ -326,7 +323,7 @@ function renderCard(entry, settings, ctx) {
       variant: 'danger',
       onClick: async () => {
         const ok = await openBottomSheet({
-          title: 'حذف اضافهکاری',
+          title: 'حذف اضافه‌کاری',
           body: 'این رکورد برای همیشه حذف شود؟',
           confirmLabel: 'حذف',
           danger: true,
@@ -343,7 +340,6 @@ function renderCard(entry, settings, ctx) {
       attrs: { className: `${ui.btnDanger} flex-1` },
     }),
   )
-  body.appendChild(actions)
-  card.appendChild(body)
+  card.append(body, actions)
   return card
 }

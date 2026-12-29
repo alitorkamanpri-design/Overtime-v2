@@ -1,9 +1,9 @@
 {
   "name": "overtime-pwa",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
-  "description": "PWA برای ثبت و محاسبه اضافهکاری با تقویم شمسی",
+  "description": "PWA برای ثبت و محاسبه اضافه‌کاری با تقویم شمسی",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

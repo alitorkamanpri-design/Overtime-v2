@@ -2,44 +2,44 @@
 
 export const ui = {
   btnPrimary:
-    'bg-primary text-text-inverse px-xl py-md rounded-lg font-medium text-base leading-normal hover:-translate-y-0.5 hover:shadow-button transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
+    'bg-primary text-text-inverse px-xl py-md rounded-2xl font-semibold text-base leading-normal hover:-translate-y-0.5 hover:shadow-button transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
   btnSecondary:
-    'bg-bg-secondary text-text-secondary border border-border-medium px-xl py-md rounded-lg font-medium text-base leading-normal hover:bg-bg-tertiary transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
+    'bg-bg-tertiary text-text-secondary border border-border-medium px-xl py-md rounded-2xl font-medium text-base leading-normal hover:bg-bg-primary transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
   btnGhost:
-    'bg-transparent text-text-secondary px-md py-sm rounded-lg font-medium text-sm leading-normal hover:bg-bg-tertiary transition-all duration-200 inline-flex items-center justify-center gap-2',
+    'bg-transparent text-text-secondary px-md py-sm rounded-xl font-medium text-sm leading-normal hover:bg-bg-tertiary transition-all duration-200 inline-flex items-center justify-center gap-2',
   btnDanger:
-    'bg-danger text-text-inverse px-xl py-md rounded-lg font-medium text-base leading-normal hover:opacity-90 transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
+    'bg-danger text-text-inverse px-xl py-md rounded-2xl font-semibold text-base leading-normal hover:opacity-90 transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
   btnIcon:
-    'inline-flex items-center justify-center w-10 h-10 rounded-lg text-text-secondary hover:bg-bg-tertiary transition-all duration-200',
+    'inline-flex items-center justify-center w-10 h-10 rounded-xl text-text-secondary hover:bg-bg-tertiary transition-all duration-200',
   btnBlock: 'w-full',
 
-  card: 'bg-bg-primary border border-border-light rounded-3xl shadow-sm overflow-hidden',
-  cardPad: 'p-3xl',
-  cardHeader: 'px-3xl py-xl border-b border-border-light',
+  card: 'glass-card overflow-hidden',
+  cardPad: 'p-lg',
+  cardHeader: 'px-lg py-md border-b border-border-light',
 
   inputWrap:
-    'border border-border-medium rounded-xl overflow-hidden focus-within:border-primary focus-within:shadow-focus transition-all duration-200 bg-bg-primary',
+    'border border-border-medium rounded-xl overflow-hidden focus-within:border-primary focus-within:shadow-focus transition-all duration-200 bg-bg-tertiary',
   input:
-    'w-full px-lg py-md text-base text-text-primary outline-none bg-transparent leading-normal',
+    'w-full px-lg py-md text-base text-text-primary outline-none bg-transparent leading-normal tabular-nums',
   label: 'block text-sm text-text-secondary mb-sm leading-normal',
   fieldError: 'mt-sm text-xs text-danger leading-normal',
 
   badgeHoliday:
-    'inline-flex items-center gap-1.5 bg-badge-holiday-bg text-badge-holiday-fg px-2.5 py-1 rounded-lg text-xs font-medium',
+    'inline-flex items-center gap-1.5 bg-badge-holiday-bg text-badge-holiday-fg px-2.5 py-1 rounded-full text-xs font-medium',
   badgeNormal:
-    'inline-flex items-center gap-1.5 bg-badge-normal-bg text-badge-normal-fg px-2.5 py-1 rounded-lg text-xs font-medium',
+    'inline-flex items-center gap-1.5 bg-badge-normal-bg text-badge-normal-fg px-2.5 py-1 rounded-full text-xs font-medium',
   badgeSuccess:
-    'inline-flex items-center gap-1.5 bg-badge-success-bg text-badge-success-fg px-2.5 py-1 rounded-lg text-xs font-medium',
+    'inline-flex items-center gap-1.5 bg-badge-success-bg text-badge-success-fg px-2.5 py-1 rounded-full text-xs font-medium',
 
-  statChip: 'flex flex-col gap-xs min-w-0 flex-1 bg-bg-primary border border-border-light rounded-2xl px-md py-md shadow-sm',
-  kpiCard: 'flex flex-col gap-xs min-w-0 bg-bg-primary border border-border-light rounded-2xl px-lg py-md shadow-sm',
+  statChip: 'flex flex-col gap-xs min-w-0 flex-1 glass-card px-md py-md',
+  kpiCard: 'flex flex-col gap-xs min-w-0 glass-card px-lg py-md',
   kpiGrid: 'grid grid-cols-2 gap-sm',
-  chartWrap: 'w-full overflow-hidden',
+  chartWrap: 'w-full overflow-hidden relative',
   empty:
     'flex flex-col items-center justify-center text-center gap-md py-4xl px-3xl text-text-secondary',
 
-  sectionTitle: 'text-xl font-semibold text-text-primary leading-snug',
-  pageTitle: 'text-2xl font-semibold text-text-primary leading-snug',
+  sectionTitle: 'text-lg font-semibold text-text-primary leading-snug',
+  pageTitle: 'text-2xl font-bold text-text-primary leading-snug',
   helper: 'text-sm text-text-secondary leading-normal',
   muted: 'text-xs text-text-muted leading-normal',
 

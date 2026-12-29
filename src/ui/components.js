@@ -1,5 +1,6 @@
 import { el, ui } from './classes.js'
 import { daysInJalaliMonth, formatJalali, parseJalali, MONTH_NAMES, todayJalaliString } from '../core/jalali.js'
+import { toFaDigits } from '../core/calc.js'
 
 export function createButton({ label, variant = 'primary', type = 'button', onClick, attrs = {}, block = false }) {
   const map = {
@@ -184,7 +185,7 @@ function svgEl(tag, attrs = {}, children = []) {
   return node
 }
 
-export function createTrendChart({ points = [], selectedKey, metric = 'amount', summaryText }) {
+export function createTrendChart({ points = [], selectedKey, metric = 'amount', summaryText, formatValue }) {
   const wrap = el('figure', { className: `${ui.chartWrap} m-0` })
   const values = points.map((point) => Number(metric === 'hours' ? point.totalHours : point.amount) || 0)
   const max = Math.max(...values, 0)
@@ -205,22 +206,32 @@ export function createTrendChart({ points = [], selectedKey, metric = 'amount', 
     direction: 'ltr',
   })
 
+  const tooltip = el('div', { className: 'chart-tooltip hidden', role: 'status' })
+
+  const showTip = (point, value, clientX, clientY) => {
+    const rect = wrap.getBoundingClientRect()
+    tooltip.textContent = `${point.label}: ${formatValue ? formatValue(value, point) : toFaDigits(value)}`
+    tooltip.classList.remove('hidden')
+    tooltip.style.left = `${clientX - rect.left}px`
+    tooltip.style.top = `${clientY - rect.top}px`
+  }
+
   points.forEach((point, index) => {
     const value = values[index]
     const barH = max > 0 ? Math.max(value > 0 ? 4 : 0, (value / max) * chartH) : 0
     const x = padX + index * (barW + gap)
     const y = padTop + (chartH - barH)
     const selected = point.yearMonth === selectedKey
-    svg.appendChild(
-      svgEl('rect', {
-        x,
-        y: padTop,
-        width: barW,
-        height: chartH,
-        rx: 6,
-        fill: 'var(--ow-bg-tertiary)',
-      }),
-    )
+    const hit = svgEl('rect', {
+      x,
+      y: padTop,
+      width: barW,
+      height: chartH,
+      rx: 6,
+      fill: 'var(--bg-pill)',
+      style: 'cursor:pointer',
+    })
+    svg.appendChild(hit)
     if (barH > 0) {
       svg.appendChild(
         svgEl('rect', {
@@ -229,7 +240,8 @@ export function createTrendChart({ points = [], selectedKey, metric = 'amount', 
           width: barW,
           height: barH,
           rx: 6,
-          fill: selected ? 'var(--ow-primary)' : 'var(--ow-accent)',
+          fill: selected ? 'var(--accent-emerald)' : 'url(#owTrendFill)',
+          style: 'pointer-events:none',
         }),
       )
     }
@@ -242,13 +254,90 @@ export function createTrendChart({ points = [], selectedKey, metric = 'amount', 
     })
     label.textContent = point.shortLabel || point.label
     svg.appendChild(label)
+
+    const activate = (event) => {
+      const box = svg.getBoundingClientRect()
+      const cx = event.clientX || box.left + ((x + barW / 2) / width) * box.width
+      const cy = event.clientY || box.top + (y / height) * box.height
+      showTip(point, value, cx, cy)
+    }
+    hit.addEventListener('pointerenter', activate)
+    hit.addEventListener('click', activate)
   })
 
-  wrap.appendChild(svg)
+  const defs = svgEl('defs')
+  const gradient = svgEl('linearGradient', { id: 'owTrendFill', x1: '0', y1: '1', x2: '0', y2: '0' })
+  gradient.append(
+    svgEl('stop', { offset: '0%', 'stop-color': 'var(--accent-cyan)' }),
+    svgEl('stop', { offset: '100%', 'stop-color': 'var(--accent-emerald)' }),
+  )
+  defs.appendChild(gradient)
+  svg.insertBefore(defs, svg.firstChild)
+
+  wrap.append(svg, tooltip)
+  wrap.addEventListener('pointerleave', () => tooltip.classList.add('hidden'))
   if (summaryText) {
-    wrap.appendChild(el('figcaption', { className: `${ui.helper} mt-sm`, text: summaryText }))
+    wrap.appendChild(el('figcaption', { className: 'sr-only', text: summaryText }))
   }
   return wrap
+}
+
+export function createTime24({ id, label, value = '18:00', stepMinutes = 15, onChange }) {
+  const wrap = el('div', { className: 'w-full' })
+  if (label) wrap.appendChild(el('label', { className: ui.label, for: `${id}-hour`, text: label }))
+  const row = el('div', { className: 'grid grid-cols-2 gap-sm' })
+  const hourBox = el('div', { className: ui.inputWrap })
+  const minuteBox = el('div', { className: ui.inputWrap })
+  const hourSelect = el('select', { id: `${id}-hour`, className: ui.input, 'aria-label': `${label || 'ساعت'} — ساعت` })
+  const minuteSelect = el('select', { id: `${id}-minute`, className: ui.input, 'aria-label': `${label || 'ساعت'} — دقیقه` })
+
+  const [rawHour, rawMinute] = String(value || '00:00').split(':')
+  const step = Math.max(1, Number(stepMinutes) || 15)
+  for (let h = 0; h < 24; h += 1) {
+    const opt = el('option', { value: String(h).padStart(2, '0'), text: toFaDigits(String(h).padStart(2, '0')) })
+    if (String(h).padStart(2, '0') === String(rawHour).padStart(2, '0')) opt.selected = true
+    hourSelect.appendChild(opt)
+  }
+  const minutes = []
+  for (let m = 0; m < 60; m += step) minutes.push(m)
+  const currentMinute = Number(rawMinute) || 0
+  if (!minutes.includes(currentMinute)) minutes.push(currentMinute)
+  minutes.sort((a, b) => a - b)
+  minutes.forEach((m) => {
+    const opt = el('option', { value: String(m).padStart(2, '0'), text: toFaDigits(String(m).padStart(2, '0')) })
+    if (m === currentMinute) opt.selected = true
+    minuteSelect.appendChild(opt)
+  })
+
+  hourBox.appendChild(hourSelect)
+  minuteBox.appendChild(minuteSelect)
+  row.append(hourBox, minuteBox)
+  wrap.appendChild(row)
+
+  const hidden = el('input', { id, type: 'hidden', value: `${hourSelect.value}:${minuteSelect.value}` })
+  wrap.appendChild(hidden)
+
+  const emit = () => {
+    hidden.value = `${hourSelect.value}:${minuteSelect.value}`
+    hidden.dispatchEvent(new Event('input', { bubbles: true }))
+    hidden.dispatchEvent(new Event('change', { bubbles: true }))
+    onChange?.(hidden.value)
+  }
+  hourSelect.addEventListener('change', emit)
+  minuteSelect.addEventListener('change', emit)
+
+  return {
+    wrap,
+    input: hidden,
+    setError() {},
+    getValue: () => hidden.value,
+    setValue: (next) => {
+      const [h, m] = String(next || '00:00').split(':')
+      hourSelect.value = String(h || '00').padStart(2, '0')
+      minuteSelect.value = String(m || '00').padStart(2, '0')
+      hidden.value = `${hourSelect.value}:${minuteSelect.value}`
+    },
+  }
 }
 
 export function createJalaliStepper({ id = 'jalali-date', value, onChange }) {
@@ -277,7 +366,7 @@ export function createJalaliStepper({ id = 'jalali-date', value, onChange }) {
   const dayField = mkSelect(`${id}-day`, 'روز')
 
   for (let y = year - 5; y <= year + 5; y += 1) {
-    const opt = el('option', { value: String(y), text: String(y) })
+    const opt = el('option', { value: String(y), text: toFaDigits(y) })
     if (y === year) opt.selected = true
     yearField.select.appendChild(opt)
   }
@@ -292,7 +381,7 @@ export function createJalaliStepper({ id = 'jalali-date', value, onChange }) {
     if (day > max) day = max
     dayField.select.innerHTML = ''
     for (let d = 1; d <= max; d += 1) {
-      const opt = el('option', { value: String(d), text: String(d) })
+      const opt = el('option', { value: String(d), text: toFaDigits(d) })
       if (d === day) opt.selected = true
       dayField.select.appendChild(opt)
     }

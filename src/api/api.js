@@ -21,10 +21,11 @@ const DEFAULT_SETTINGS = {
   displayName: '',
   hourlyRate: 0,
   holidayMultiplier: 1.5,
-  theme: 'system',
+  theme: 'dark',
   timeStepMinutes: 15,
   currencyLabel: 'تومان',
   suggestHolidays: true,
+  monthlyGoal: 0,
 }
 
 const DEFAULT_META = {
@@ -68,7 +69,10 @@ async function fetchSeed(name, fallback) {
 }
 
 function ensureSettingsShape(raw) {
-  return { ...DEFAULT_SETTINGS, ...(raw || {}) }
+  const next = { ...DEFAULT_SETTINGS, ...(raw || {}) }
+  const goal = Number(next.monthlyGoal)
+  next.monthlyGoal = Number.isFinite(goal) && goal > 0 ? goal : 0
+  return next
 }
 
 function ensureMeta(raw) {
@@ -145,7 +149,12 @@ export function validateBackupPayload(data) {
     if (multiplier <= 0) throw backupError('ضریب تعطیل در فایل پشتیبان نامعتبر است')
     settings.holidayMultiplier = multiplier
   }
-  if (settings.theme != null && !THEMES.has(settings.theme)) settings.theme = 'system'
+  if (settings.theme != null && !THEMES.has(settings.theme)) settings.theme = 'dark'
+  if (settings.monthlyGoal != null) {
+    const goal = requireFinite(settings.monthlyGoal, 'هدف مالی در فایل پشتیبان نامعتبر است')
+    if (goal < 0) throw backupError('هدف مالی در فایل پشتیبان نامعتبر است')
+    settings.monthlyGoal = goal
+  }
   if (settings.displayName != null) settings.displayName = String(settings.displayName)
   if (settings.suggestHolidays != null) settings.suggestHolidays = Boolean(settings.suggestHolidays)
   if (settings.currencyLabel != null && typeof settings.currencyLabel !== 'string') {
@@ -361,6 +370,11 @@ export const api = {
     const next = ensureSettingsShape({ ...api.getSettings(), ...patch, updatedAt: new Date().toISOString() })
     writeJson(KEYS.settings, next)
     if (patch.theme != null) applyTheme(next.theme)
+    if (patch.monthlyGoal != null) {
+      const goal = Number(next.monthlyGoal)
+      next.monthlyGoal = Number.isFinite(goal) && goal > 0 ? goal : 0
+      writeJson(KEYS.settings, next)
+    }
     if (Number(next.hourlyRate) > 0) setMeta({ onboardingDone: true })
     notify()
     return next

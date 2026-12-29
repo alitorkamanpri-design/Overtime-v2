@@ -1,6 +1,6 @@
 import { el, ui } from '../ui/classes.js'
-import { createButton } from '../ui/components.js'
 import { api } from '../api/api.js'
+import { toFaDigits } from '../core/calc.js'
 import {
   WEEKDAY_NAMES,
   currentMonthKey,
@@ -8,12 +8,11 @@ import {
   formatJalali,
   jalaliWeekday,
   monthLabel,
-  shiftMonth,
   todayJalaliString,
 } from '../core/jalali.js'
-import { getSelectedMonth, setSelectedMonth } from './month.js'
+import { getSelectedMonth } from './month.js'
 
-export function renderCalendarPage(root, ctx) {
+export function renderCalendarPage(root) {
   const yearMonth = getSelectedMonth() || currentMonthKey()
   const [year, month] = yearMonth.split('-').map(Number)
   const days = daysInJalaliMonth(year, month)
@@ -21,6 +20,7 @@ export function renderCalendarPage(root, ctx) {
   const today = todayJalaliString()
   const coverage = api.holidayCoverage()
   const records = api.listOvertimes({ yearMonth })
+  const holidayRecordDays = new Set(records.filter((item) => item.isHoliday).map((item) => item.dateJalali))
   const recordDays = new Set(records.map((item) => item.dateJalali))
   const settings = api.getSettings()
 
@@ -35,28 +35,6 @@ export function renderCalendarPage(root, ctx) {
       }),
     ]),
   )
-
-  const toolbar = el('div', { className: 'flex items-center justify-between gap-md' })
-  toolbar.append(
-    createButton({
-      label: 'ماه قبل',
-      variant: 'ghost',
-      onClick: () => {
-        setSelectedMonth(shiftMonth(yearMonth, -1))
-        ctx.refresh()
-      },
-    }),
-    el('p', { className: 'text-sm font-semibold text-text-primary', text: monthLabel(yearMonth) }),
-    createButton({
-      label: 'ماه بعد',
-      variant: 'ghost',
-      onClick: () => {
-        setSelectedMonth(shiftMonth(yearMonth, 1))
-        ctx.refresh()
-      },
-    }),
-  )
-  page.appendChild(toolbar)
 
   const card = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` })
   const head = el('div', { className: 'grid grid-cols-7 gap-xs' })
@@ -75,28 +53,36 @@ export function renderCalendarPage(root, ctx) {
     const hasRecord = recordDays.has(dateJalali)
     const isFriday = jalaliWeekday(dateJalali) === 6
     const classes = [
-      'h-11 rounded-xl text-sm font-medium border transition-colors duration-150',
-      dateJalali === today ? 'border-primary' : 'border-border-light',
-      holiday?.isOfficialHoliday ? 'bg-badge-holiday-bg text-badge-holiday-fg' : 'bg-bg-primary text-text-primary',
+      'relative h-11 rounded-xl text-sm font-medium border transition-colors duration-150 tabular-nums',
+      dateJalali === today ? 'border-primary shadow-focus' : 'border-border-light',
+      holiday?.isOfficialHoliday ? 'bg-badge-holiday-bg text-badge-holiday-fg' : 'bg-bg-tertiary text-text-primary',
       isFriday && !holiday?.isOfficialHoliday ? 'text-danger' : '',
-      hasRecord ? 'ring-2 ring-primary/30' : '',
     ]
     const btn = el('button', {
       type: 'button',
       className: classes.join(' '),
-      text: String(day),
-      'aria-label': `${day} ${monthLabel(yearMonth)}${holiday?.title ? `، ${holiday.title}` : ''}${hasRecord ? '، دارای رکورد' : ''}`,
+      text: toFaDigits(day),
+      'aria-label': `${toFaDigits(day)} ${monthLabel(yearMonth)}${holiday?.title ? `، ${holiday.title}` : ''}${hasRecord ? '، دارای رکورد' : ''}`,
       onClick: () => {
         location.hash = `#/register?date=${dateJalali}`
       },
     })
+    if (hasRecord) {
+      const dot = el('span', {
+        className: `absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ${
+          holidayRecordDays.has(dateJalali) ? 'bg-accent' : 'bg-success'
+        }`,
+        'aria-hidden': 'true',
+      })
+      btn.appendChild(dot)
+    }
     grid.appendChild(btn)
   }
   card.appendChild(grid)
   card.appendChild(
     el('p', {
       className: ui.muted,
-      text: 'حلقه دور روز یعنی رکورد دارد. رنگ کهربایی یعنی تعطیل رسمی. جمعه فقط آخر هفته است.',
+      text: 'نقطه سبز یعنی رکورد عادی، نقطه کهربایی یعنی تعطیل‌کاری. رنگ کهربایی روز یعنی تعطیل رسمی. جمعه فقط آخر هفته است.',
     }),
   )
   page.appendChild(card)
@@ -104,13 +90,12 @@ export function renderCalendarPage(root, ctx) {
   const source = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-sm` }, [
     el('h3', { className: ui.sectionTitle, text: 'منبع تعطیلات' }),
     el('p', { className: ui.helper, text: coverage.source }),
-    el('p', { className: ui.helper, text: coverage.sourceDetail }),
+    el('p', { className: ui.muted, text: coverage.sourceDetail }),
     el('p', {
-      className: ui.helper,
-      text: `سال‌های پوشش‌داده‌شده: ${coverage.years.join('، ')}`,
+      className: `${ui.muted} tabular-nums`,
+      text: `سال‌های پوشش‌داده‌شده: ${coverage.years.map((item) => toFaDigits(item)).join('، ')}`,
     }),
     el('p', { className: ui.muted, text: coverage.lunarCaveat }),
-    el('p', { className: ui.muted, text: coverage.productNote }),
   ])
   if (!coverage.years.includes(year)) {
     source.appendChild(
@@ -125,17 +110,5 @@ export function renderCalendarPage(root, ctx) {
     )
   }
   page.appendChild(source)
-
-  page.appendChild(
-    createButton({
-      label: 'بازگشت به داشبورد',
-      variant: 'secondary',
-      block: true,
-      onClick: () => {
-        location.hash = '#/month'
-      },
-    }),
-  )
-
   root.appendChild(page)
 }

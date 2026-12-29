@@ -114,7 +114,7 @@ test('comparison reports amount percent and hour delta against previous month', 
   assert.equal(comparison.amountPercent, 50)
   assert.equal(comparison.hoursDelta, 2)
   assert.equal(comparison.amountDirection, 'up')
-  assert.equal(formatHoursDelta(comparison.hoursDelta), '+2')
+  assert.equal(formatHoursDelta(comparison.hoursDelta), '+۲')
   assert.equal(formatPercentDelta(comparison.amountPercent), '+۵۰٪')
 })
 

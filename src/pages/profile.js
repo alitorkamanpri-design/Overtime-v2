@@ -1,8 +1,9 @@
 import { el, ui } from '../ui/classes.js'
-import { createButton, createField, createSwitch } from '../ui/components.js'
+import { createButton, createField, createSwitch, createTime24 } from '../ui/components.js'
 import { openBottomSheet, showToast, withLoading } from '../ui/feedback.js'
 import { api } from '../api/api.js'
-import { applyTheme } from '../core/theme.js'
+import { applyTheme, resolveTheme } from '../core/theme.js'
+import { formatTimeFa } from '../core/calc.js'
 
 function downloadBlob(file) {
   const url = URL.createObjectURL(file.blob)
@@ -11,6 +12,12 @@ function downloadBlob(file) {
   a.click()
   a.remove()
   URL.revokeObjectURL(url)
+}
+
+function sectionCard(title) {
+  const card = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` })
+  card.appendChild(el('h3', { className: ui.sectionTitle, text: title }))
+  return card
 }
 
 export function renderProfilePage(root, ctx) {
@@ -30,13 +37,14 @@ export function renderProfilePage(root, ctx) {
 
   page.appendChild(
     el('div', {
-      className: 'rounded-2xl border border-border-medium bg-bg-tertiary px-lg py-md text-sm text-text-secondary leading-normal',
+      className: `${ui.card} px-lg py-md text-sm text-text-secondary leading-normal`,
       role: 'note',
       text: 'اطلاعات شما فعلاً روی همین دستگاه و در حافظه مرورگر ذخیره می‌شود. برای انتقال به دستگاه دیگر، نسخه پشتیبان تهیه کنید.',
     }),
   )
 
-  const form = el('form', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-lg` })
+  const finance = sectionCard('مالی و هدف')
+  const form = el('form', { className: 'flex flex-col gap-md' })
   const nameField = createField({
     id: 'pf-name',
     label: 'نام نمایشی',
@@ -57,11 +65,13 @@ export function renderProfilePage(root, ctx) {
     value: String(settings.holidayMultiplier ?? 1.5),
     attrs: { min: '1', step: '0.1', inputmode: 'decimal' },
   })
-
-  const themeWrap = el('div', {})
-  themeWrap.appendChild(el('label', { className: ui.label, for: 'pf-theme', text: 'حالت نمایش' }))
-  themeWrap.appendChild(buildThemeSelect(settings.theme))
-
+  const goalField = createField({
+    id: 'pf-goal',
+    label: `هدف مالی ماه (${settings.currencyLabel})`,
+    type: 'number',
+    value: String(settings.monthlyGoal ?? 0),
+    attrs: { min: '0', step: '1000', inputmode: 'numeric' },
+  })
   const holidaySuggest = createSwitch({
     id: 'pf-holiday-suggest',
     label: 'پیشنهاد تعطیل رسمی هنگام ثبت',
@@ -76,19 +86,18 @@ export function renderProfilePage(root, ctx) {
       text: 'نرخ جدید فقط روی ثبت‌های بعدی اثر دارد؛ مبلغ رکوردهای قبلی ثابت می‌ماند.',
     }),
     multiField.wrap,
+    goalField.wrap,
     holidaySuggest.row,
-    themeWrap,
-    createButton({ label: 'ذخیره تنظیمات', type: 'submit', block: true }),
+    createButton({ label: 'ذخیره تنظیمات مالی', type: 'submit', block: true }),
   )
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
-    const theme = form.querySelector('#pf-theme')?.value || 'system'
     const patch = {
       displayName: nameField.input.value.trim(),
       hourlyRate: Number(rateField.input.value) || 0,
       holidayMultiplier: Number(multiField.input.value) || 1,
-      theme,
+      monthlyGoal: Number(goalField.input.value) || 0,
       suggestHolidays: holidaySuggest.checked,
     }
     if (patch.hourlyRate < 0) {
@@ -103,6 +112,12 @@ export function renderProfilePage(root, ctx) {
       return
     }
     multiField.setError('')
+    if (patch.monthlyGoal < 0) {
+      goalField.setError('هدف مالی نامعتبر است')
+      goalField.input.focus()
+      return
+    }
+    goalField.setError('')
     try {
       await withLoading(() => api.updateSettings(patch))
       showToast('تنظیمات ذخیره شد', 'success')
@@ -111,12 +126,35 @@ export function renderProfilePage(root, ctx) {
       showToast(err.message || 'خطا', 'error')
     }
   })
+  finance.appendChild(form)
+  page.appendChild(finance)
 
-  page.appendChild(form)
+  const appearance = sectionCard('نمایش و تم')
+  const darkOn = resolveTheme(settings.theme) === 'dark'
+  const themeSwitch = createSwitch({
+    id: 'pf-theme-switch',
+    label: 'حالت تیره',
+    checked: darkOn,
+    onChange: async (on) => {
+      const theme = on ? 'dark' : 'light'
+      applyTheme(theme)
+      try {
+        await api.updateSettings({ theme })
+      } catch (err) {
+        showToast(err.message || 'خطا در تغییر تم', 'error')
+      }
+    },
+  })
+  appearance.append(
+    el('p', { className: ui.helper, text: 'تم تیره پیش‌فرض است. با این سوییچ بین تیره و روشن جابه‌جا شوید.' }),
+    themeSwitch.row,
+  )
+  page.appendChild(appearance)
+
   page.appendChild(renderShiftTemplates(ctx))
 
-  const backup = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` }, [
-    el('h3', { className: ui.sectionTitle, text: 'پشتیبان‌گیری' }),
+  const backup = sectionCard('پشتیبان‌گیری')
+  backup.append(
     el('p', {
       className: ui.helper,
       text: 'خروجی شامل تنظیمات، اضافه‌کاری، یادداشت و فراداده است. اگر فایل نامعتبر باشد، داده فعلی عوض نمی‌شود.',
@@ -141,7 +179,7 @@ export function renderProfilePage(root, ctx) {
       block: true,
       onClick: () => fileInput.click(),
     }),
-  ])
+  )
 
   const fileInput = el('input', {
     type: 'file',
@@ -172,9 +210,9 @@ export function renderProfilePage(root, ctx) {
   backup.appendChild(fileInput)
   page.appendChild(backup)
 
-  const dangerZone = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` }, [
-    el('h3', { className: ui.sectionTitle, text: 'داده و نسخه' }),
-    el('p', { className: ui.helper, text: 'نسخه اپ: ۲.۱.۱' }),
+  const dangerZone = sectionCard('داده و نسخه')
+  dangerZone.append(
+    el('p', { className: ui.helper, text: 'نسخه اپ: ۲.۲.۰' }),
     createButton({
       label: 'اول پشتیبان بگیر',
       variant: 'secondary',
@@ -196,7 +234,7 @@ export function renderProfilePage(root, ctx) {
       onClick: async () => {
         const ok = await openBottomSheet({
           title: 'پاک‌سازی کامل',
-          body: 'همه اضافهکاری‌ها، یادداشت‌ها و تنظیمات پاک می‌شوند. مطمئن هستید؟ پیشنهاد: اول پشتیبان بگیرید.',
+          body: 'همه اضافه‌کاری‌ها، یادداشت‌ها و تنظیمات پاک می‌شوند. مطمئن هستید؟ پیشنهاد: اول پشتیبان بگیرید.',
           confirmLabel: 'پاک شود',
           danger: true,
         })
@@ -211,7 +249,7 @@ export function renderProfilePage(root, ctx) {
         }
       },
     }),
-  ])
+  )
 
   page.appendChild(dangerZone)
   root.appendChild(page)
@@ -221,8 +259,7 @@ let editingTemplateId = null
 
 function renderShiftTemplates(ctx) {
   const editing = editingTemplateId ? api.listShiftTemplates().find((item) => item.id === editingTemplateId) : null
-  const card = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` })
-  card.appendChild(el('h3', { className: ui.sectionTitle, text: 'قالب‌های شیفت' }))
+  const card = sectionCard('قالب‌های شیفت')
   card.appendChild(
     el('p', {
       className: ui.helper,
@@ -236,16 +273,14 @@ function renderShiftTemplates(ctx) {
     value: editing?.name || '',
     placeholder: 'مثلاً شیفت عصر',
   })
-  const startField = createField({
+  const startField = createTime24({
     id: 'sh-start',
     label: 'ساعت شروع',
-    type: 'time',
     value: editing?.startTime || '15:00',
   })
-  const endField = createField({
+  const endField = createTime24({
     id: 'sh-end',
     label: 'ساعت پایان',
-    type: 'time',
     value: editing?.endTime || '23:00',
   })
   card.append(
@@ -297,7 +332,7 @@ function renderShiftTemplates(ctx) {
       row.append(
         el('div', { className: 'min-w-0' }, [
           el('p', { className: 'text-sm font-medium text-text-primary', text: item.name }),
-          el('p', { className: ui.muted, text: `${item.startTime} تا ${item.endTime}` }),
+          el('p', { className: `${ui.muted} tabular-nums`, text: `${formatTimeFa(item.startTime)} تا ${formatTimeFa(item.endTime)}` }),
         ]),
         createButton({
           label: 'ویرایش',
@@ -332,26 +367,4 @@ function renderShiftTemplates(ctx) {
     })
   }
   return card
-}
-
-function buildThemeSelect(current) {
-  const wrap = el('div', { className: ui.inputWrap })
-  const select = el('select', {
-    id: 'pf-theme',
-    className: ui.input,
-  })
-  ;[
-    { value: 'system', label: 'خودکار (سیستم)' },
-    { value: 'light', label: 'روشن' },
-    { value: 'dark', label: 'تاریک' },
-  ].forEach((opt) => {
-    const option = el('option', { value: opt.value, text: opt.label })
-    if (opt.value === current) option.selected = true
-    select.appendChild(option)
-  })
-  // Preview only until save — revert visual if user leaves without saving is handled on next render from stored theme
-  select.addEventListener('change', () => {
-    applyTheme(select.value)
-  })
-  return wrap
 }

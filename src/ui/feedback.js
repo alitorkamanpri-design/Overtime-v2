@@ -42,7 +42,7 @@ export function openBottomSheet({
   return new Promise((resolve) => {
     const previouslyFocused = document.activeElement
     const overlay = el('div', {
-      className: 'fixed inset-0 z-[70] bg-black/40 flex items-end justify-center p-lg safe-bottom-nav',
+      className: 'fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-end justify-center p-lg safe-bottom-nav',
       role: 'dialog',
       'aria-modal': 'true',
       'aria-label': title,
@@ -51,6 +51,7 @@ export function openBottomSheet({
     const sheet = el('div', {
       className: `${ui.card} w-full max-w-md animate-sheet-up`,
     })
+    sheet.style.background = 'var(--bg-glass-elevated)'
     const titleId = `sheet-title-${Date.now()}`
     const header = el('div', { className: ui.cardHeader }, [
       el('h2', { id: titleId, className: 'text-lg font-semibold text-text-primary', text: title }),

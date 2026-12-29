@@ -111,10 +111,14 @@ export function currentMonthKey(date = new Date()) {
   return `${year}-${pad(month)}`
 }
 
+function toFaDigits(value) {
+  return String(value ?? '').replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
+}
+
 export function monthLabel(yearMonth) {
   const [y, m] = String(yearMonth).split('-').map(Number)
   if (!y || !m) return yearMonth
-  return `${MONTH_NAMES[m - 1]} ${y}`
+  return `${MONTH_NAMES[m - 1]} ${toFaDigits(y)}`
 }
 
 export function shiftMonth(yearMonth, delta) {
@@ -144,7 +148,7 @@ export function recentMonthKeys(yearMonth, count = 6) {
 export function displayJalali(dateJalali) {
   const parsed = parseJalali(dateJalali)
   if (!parsed) return dateJalali
-  return `${parsed.day} ${MONTH_NAMES[parsed.month - 1]} ${parsed.year}`
+  return `${toFaDigits(parsed.day)} ${MONTH_NAMES[parsed.month - 1]} ${toFaDigits(parsed.year)}`
 }
 
 export function daysInJalaliMonth(year, month) {

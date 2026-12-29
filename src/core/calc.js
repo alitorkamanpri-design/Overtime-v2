@@ -205,12 +205,21 @@ export function rangesOverlap(aStart, aEnd, bStart, bEnd) {
   return a.some(([as, ae]) => b.some(([bs, be]) => as < be && bs < ae))
 }
 
+export function toFaDigits(value) {
+  return String(value ?? '').replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
+}
+
+export function formatTimeFa(time) {
+  if (!time || typeof time !== 'string') return ''
+  return toFaDigits(time)
+}
+
 export function formatHours(value) {
   const n = Number(value) || 0
   const whole = Math.floor(n)
   const minutes = Math.round((n - whole) * 60)
-  if (minutes === 0) return `${whole}`
-  return `${whole}:${String(minutes).padStart(2, '0')}`
+  if (minutes === 0) return toFaDigits(whole)
+  return toFaDigits(`${whole}:${String(minutes).padStart(2, '0')}`)
 }
 
 export function formatHoursDelta(value) {

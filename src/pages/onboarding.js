@@ -16,7 +16,7 @@ export function renderOnboardingPage(root, ctx) {
       el('h1', { className: ui.pageTitle, text: 'نرخ ساعتی‌ات را تنظیم کن' }),
       el('p', {
         className: ui.helper,
-        text: 'برای اینکه جمع ماه معنادار باشد، مبلغ هر ساعت اضافهکاری را وارد کن. واحد پول: تومان.',
+        text: 'برای اینکه جمع ماه معنادار باشد، مبلغ هر ساعت اضافه‌کاری را وارد کن. واحد پول: تومان.',
       }),
     ]),
   )

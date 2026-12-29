@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { resolve } from 'path'
 
 export default defineConfig(({ mode }) => ({
-  base: mode === 'production' ? '/Overtime/' : '/',
+  base: mode === 'production' ? '/Overtime-v2/' : '/',
   plugins: [
     tailwindcss(),
     VitePWA({
